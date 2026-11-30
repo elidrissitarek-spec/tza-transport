@@ -101,7 +101,7 @@
       return;
     }
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Préparation…';
+    submitBtn.textContent = 'Envoi en cours…';
 
     var lignes = [
       'Demande de devis — tza-transport.com',
@@ -111,23 +111,37 @@
     ];
     if (data.destination) lignes.push('Destination : ' + data.destination);
     if (data.message) lignes.push('Message : ' + data.message);
-
     var texte = lignes.join('\n');
     var waUrl = 'https://wa.me/212707222105?text=' + encodeURIComponent(texte);
-    var mailUrl = 'mailto:tza.messa@gmail.com?subject=' + encodeURIComponent('Demande de devis — ' + data.nom) +
-                  '&body=' + encodeURIComponent(texte);
 
-    var ouvert = window.open(waUrl, '_blank');
-    if (ouvert) {
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: '93704d5b-a114-4665-8dd9-2e72cbf6fd23',
+        subject: 'Demande de devis — ' + data.nom,
+        from_name: 'Site tza-transport.com',
+        nom: data.nom,
+        telephone: data.telephone,
+        type_prestation: data.type_prestation,
+        destination: data.destination,
+        message: data.message,
+        botcheck: ''
+      })
+    }).then(function (r) {
+      return r.json();
+    }).then(function (res) {
+      if (!res || res.success !== true) throw new Error('refus');
       gadsConv('AW-18517532761/3xbzCL2U_64dENnA7P1E');
       form.reset();
-      showStatus('ok', 'Votre demande est prête dans WhatsApp : appuyez sur Envoyer. Si WhatsApp ne s\'ouvre pas, envoyez-la par e-mail à tza.messa@gmail.com, ou appelez le 07 07 22 21 05.');
-    } else {
-      window.location.href = mailUrl;
-      showStatus('ok', 'Votre demande est prête dans votre messagerie : envoyez l\'e-mail, ou appelez le 07 07 22 21 05.');
-    }
+      showStatus('ok', 'Merci ! Votre demande de devis a bien été envoyée. Nous vous rappelons rapidement (Lun–Sam, 9h–19h). Pour une réponse immédiate : 07 07 22 21 05 ou 06 05 52 82 79.');
+    }).catch(function () {
+      window.open(waUrl, '_blank');
+      showStatus('ok', 'Votre demande est prête dans WhatsApp : appuyez sur Envoyer. Si WhatsApp ne s\'ouvre pas, appelez le 07 07 22 21 05.');
+    }).finally(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Envoyer ma demande de devis';
+    });
 
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Envoyer ma demande de devis';
   });
 })();
