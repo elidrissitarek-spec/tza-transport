@@ -101,22 +101,33 @@
       return;
     }
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Envoi en cours…';
+    submitBtn.textContent = 'Préparation…';
 
-    fetch('tables/devis_requests', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+    var lignes = [
+      'Demande de devis — tza-transport.com',
+      'Nom : ' + data.nom,
+      'Téléphone : ' + data.telephone,
+      'Prestation : ' + data.type_prestation
+    ];
+    if (data.destination) lignes.push('Destination : ' + data.destination);
+    if (data.message) lignes.push('Message : ' + data.message);
+
+    var texte = lignes.join('\n');
+    var waUrl = 'https://wa.me/212707222105?text=' + encodeURIComponent(texte);
+    var mailUrl = 'mailto:tza.messa@gmail.com?subject=' + encodeURIComponent('Demande de devis — ' + data.nom) +
+                  '&body=' + encodeURIComponent(texte);
+
+    var ouvert = window.open(waUrl, '_blank');
+    if (ouvert) {
       gadsConv('AW-18517532761/3xbzCL2U_64dENnA7P1E');
       form.reset();
-      showStatus('ok', 'Merci ! Votre demande de devis a bien été envoyée. Nous vous rappelons rapidement (Lun–Sam, 9h–19h). Pour une réponse immédiate : 07 07 22 21 05 ou 06 05 52 82 79.');
-    }).catch(function () {
-      showStatus('err', "Une erreur est survenue lors de l'envoi. Appelez-nous directement au 07 07 22 21 05 ou au 06 05 52 82 79.");
-    }).finally(function () {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Envoyer ma demande de devis';
-    });
+      showStatus('ok', 'Votre demande est prête dans WhatsApp : appuyez sur Envoyer. Si WhatsApp ne s\'ouvre pas, envoyez-la par e-mail à tza.messa@gmail.com, ou appelez le 07 07 22 21 05.');
+    } else {
+      window.location.href = mailUrl;
+      showStatus('ok', 'Votre demande est prête dans votre messagerie : envoyez l\'e-mail, ou appelez le 07 07 22 21 05.');
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Envoyer ma demande de devis';
   });
 })();
