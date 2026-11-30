@@ -71,6 +71,15 @@
     if (msgParam && msgField) msgField.value = msgParam.slice(0, 500);
   }
 
+  // ---- Suivi Analytics des contacts (téléphone, WhatsApp) ----
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || typeof gtag !== 'function') return;
+    var h = a.getAttribute('href') || '';
+    if (h.indexOf('tel:') === 0) gtag('event', 'contact_telephone', { page: location.pathname });
+    else if (h.indexOf('wa.me/') !== -1 || h.indexOf('api.whatsapp.com') !== -1) gtag('event', 'contact_whatsapp', { page: location.pathname });
+  });
+
   // ---- Formulaire de devis ----
   var form = document.getElementById('devis-form');
   if (!form) return;
@@ -132,6 +141,7 @@
       return r.json();
     }).then(function (res) {
       if (!res || res.success !== true) throw new Error('refus');
+      if (typeof gtag === 'function') gtag('event', 'generate_lead', { form: 'devis', page: location.pathname });
       gadsConv('AW-18517532761/3xbzCL2U_64dENnA7P1E');
       form.reset();
       showStatus('ok', 'Merci ! Votre demande de devis a bien été envoyée. Nous vous rappelons rapidement (Lun–Sam, 9h–19h). Pour une réponse immédiate : 07 07 22 21 05 ou 06 05 52 82 79.');
