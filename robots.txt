@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tza-transport.com/sitemap.xml

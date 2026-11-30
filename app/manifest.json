@@ -1,0 +1,17 @@
+{
+  "name": "TAZZADA TRANSPORT",
+  "short_name": "TAZZADA TRANSPORT",
+  "description": "Application des agents Tazzada Transport : création des expéditions, arrivées et suivi des colis.",
+  "lang": "fr",
+  "id": "/app/",
+  "start_url": "/app/?source=pwa#depart",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B2A4A",
+  "theme_color": "#1B2A4A",
+  "icons": [
+    { "src": "/app/icons/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
+  ]
+}

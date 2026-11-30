@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tazzada Transport — Suivi de colis</title>
+<!-- Application installable (PWA) -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2A4A">
+<link rel="icon" type="image/png" href="icons/icon-1024.png">
+<link rel="apple-touch-icon" href="icons/icon-1024.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TAZZADA TRANSPORT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E2A47;--sea:#0F7C78;--sea-soft:#D6ECEA;--saffron:#E3A72F;--paper:#F3F6F7;--card:#fff;--slate:#5B6B7A;--line:#D9E1E6;--alert:#C2412D;--ok:#2FA36B;--wa:#1F9E57;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Instrument Sans",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.02em;line-height:1.08}
+.mono{font-family:"JetBrains Mono",monospace;letter-spacing:.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px;border-radius:6px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px clamp(14px,4vw,40px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--ink)}
+.brand svg{width:32px;height:32px}
+nav.tabs{display:flex;gap:4px;background:var(--paper);padding:4px;border-radius:999px;overflow-x:auto;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{border:0;background:none;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--slate);white-space:nowrap}
+nav.tabs button[aria-current="true"]{background:var(--ink);color:#fff}
+main{max-width:1060px;margin:0 auto;padding:clamp(22px,5vw,52px) clamp(14px,4vw,30px) 80px}
+.view{display:none}.view.on{display:block}
+.btn{border:0;cursor:pointer;padding:13px 20px;border-radius:var(--r);font-weight:600;background:var(--ink);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sea{background:var(--sea)}.btn.wa{background:var(--wa)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{padding:8px 13px;font-size:.88rem;border-radius:10px}
+.btn.block{width:100%;padding:17px;font-size:1.05rem;border-radius:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.hint{font-size:.9rem;color:var(--slate)}
+.hint button{background:none;border:0;color:var(--sea);font-family:"JetBrains Mono";cursor:pointer;text-decoration:underline;padding:0 2px}
+.err{color:var(--alert);font-weight:600;min-height:1.4em}
+.install-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:12px;background:#1B2A4A;color:#fff;padding:12px 14px;border-radius:16px;box-shadow:0 12px 30px rgba(14,42,71,.35);max-width:560px;margin:0 auto}
+.install-bar[hidden]{display:none}
+.install-bar img{width:44px;height:44px;border-radius:10px;flex-shrink:0}
+.install-bar p{flex:1;font-size:.86rem;line-height:1.35}
+.install-bar p strong{display:block;font-size:.95rem}
+.install-bar p span{opacity:.8}
+.install-bar .btn{background:#FF7A00;flex-shrink:0}
+.install-close{background:none;border:0;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;padding:2px 4px;opacity:.7}
+#installSteps ol{margin:10px 0 4px 20px;display:grid;gap:8px}
+#installSteps p{margin-top:8px;color:var(--slate);font-size:.9rem}
+.wa-top{flex-direction:column;gap:2px;margin:6px 0 16px;text-align:center}
+.wa-top small{font-weight:500;opacity:.85;font-size:.85rem}
+.wa-fresh{box-shadow:0 0 0 4px rgba(31,158,87,.25)}
+[hidden]{display:none!important}
+.edit-btn{margin:-6px 0 16px}
+.tel-hint{font-size:.8rem;color:var(--alert);font-weight:600;margin-top:4px;min-height:0}
+.tel-hint:empty{display:none}
+.tel-bad{border-color:var(--alert)!important}
+.btn-del{color:var(--alert);border-color:#F1C9C1}
+.btn-danger{background:var(--alert);color:#fff}
+.del-info{background:#FBEDEA;border:1px solid #F1C9C1;border-radius:10px;padding:12px 14px;line-height:1.5}
+.link-btn{background:none;border:0;padding:4px;color:var(--sea);font-weight:600;text-decoration:underline;cursor:pointer}
+.ok-msg{background:var(--sea-soft);color:var(--ink);border-radius:10px;padding:12px 14px;margin:4px 0 12px;font-weight:500}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--line);color:var(--ink);white-space:nowrap}
+.b-reg{background:#E6EBF0}.b-sent{background:var(--saffron)}.b-arr{background:#7FD1B9}.b-done{background:var(--ink);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.panel h3{font-size:1.15rem;margin-bottom:14px}
+label{display:block;font-size:.84rem;font-weight:600;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+fieldset{border:0;margin-bottom:16px}
+legend{font-family:"Bricolage Grotesque";font-weight:700;font-size:1.02rem;margin-bottom:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;transition:.3s;z-index:60;max-width:calc(100% - 32px)}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* Suivi client */
+.hero h1{font-size:clamp(2.2rem,6vw,4.2rem);font-weight:800;max-width:15ch}
+.hero h1 em{font-style:normal;color:var(--sea)}
+.hero .lead{font-size:1.1rem;color:var(--slate);max-width:52ch;margin:16px 0 22px}
+form.track{display:flex;gap:10px;flex-wrap:wrap;max-width:600px}
+form.track input{flex:1 1 260px;padding:15px 17px;border:2px solid var(--ink);border-radius:var(--r);background:#fff;font-family:"JetBrains Mono";font-size:1.05rem;text-transform:uppercase}
+.hero .hint{margin-top:12px}
+.route-card{background:var(--ink);color:#fff;border-radius:22px;padding:clamp(20px,4vw,34px);margin-top:28px}
+.route-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.route-head h2{font-size:clamp(1.6rem,4vw,2.5rem);margin-top:6px}
+.route-head .meta{opacity:.75;margin-top:4px}
+svg.route{width:100%;height:auto;display:block;margin-top:18px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:.85rem;margin-top:4px}
+.legend b{display:block}.legend span{opacity:.6;font-size:.78rem}
+.pulse{animation:pulse 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+.dash{stroke-dasharray:8 8;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@media (prefers-reduced-motion:reduce){.pulse,.dash{animation:none}}
+.details{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:18px}
+@media (max-width:800px){.details{grid-template-columns:1fr}}
+ol.tl{list-style:none}
+ol.tl li{position:relative;padding:0 0 18px 26px;border-left:2px solid var(--line);margin-left:6px}
+ol.tl li:last-child{border-left-color:transparent;padding-bottom:0}
+ol.tl li::before{content:"";position:absolute;left:-8px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--sea)}
+ol.tl li.now::before{background:var(--saffron);border-color:var(--saffron);box-shadow:0 0 0 5px rgba(227,167,47,.25)}
+ol.tl .t{font-weight:600}ol.tl .m{font-size:.87rem;color:var(--slate)}
+.proof img{display:block;max-width:170px;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:#fff}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:.94rem}
+dl.kv dt{color:var(--slate)}dl.kv dd{font-weight:500;text-align:right}
+
+/* Agences */
+.ag-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.ag-head h1{font-size:clamp(1.9rem,4vw,2.8rem)}
+.ag-head p{color:var(--slate);max-width:56ch}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:.92rem}
+.bar .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.bar .dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(47,163,107,.18)}
+.bar .grow{flex:1}
+.ship{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#FBEFD5;border-radius:12px;padding:12px 16px;margin-bottom:14px}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.item .c{font-family:"JetBrains Mono";font-weight:500}
+.item .s{font-size:.88rem;color:var(--slate)}
+.item .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{padding:28px;text-align:center;color:var(--slate);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.toolbar{display:flex;gap:8px;margin-bottom:12px}
+.toolbar input{flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+
+/* Arrivée */
+.narrow{max-width:540px;margin:0 auto}
+#reader{width:100%;border-radius:var(--r);overflow:hidden;background:var(--ink)}
+.or{display:flex;align-items:center;gap:12px;color:var(--slate);font-size:.85rem;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.manual{display:flex;gap:8px}
+.manual input{flex:1;min-width:0;padding:14px;border:1.5px solid var(--line);border-radius:12px;font-family:"JetBrains Mono";text-transform:uppercase;background:#fff}
+.res{margin-top:18px}
+.okbox{background:var(--sea-soft);border-radius:12px;padding:14px 16px;margin:12px 0 16px}
+.okbox b{display:block;font-size:1.05rem}
+.stack{display:grid;gap:8px}
+#sigPad{width:100%;height:150px;border:1.5px solid var(--slate);border-radius:12px;background:#fff;touch-action:none;display:block}
+
+/* Dialogs */
+dialog{border:0;border-radius:18px;padding:0;max-width:580px;width:calc(100% - 24px);box-shadow:0 30px 80px rgba(14,42,71,.35);max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(14,42,71,.45)}
+.dlg{padding:24px}
+.dlg h3{font-size:1.35rem;margin-bottom:4px}
+.dlg .sub{color:var(--slate);margin-bottom:16px}
+.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
+.label-prev canvas{width:100%;max-width:300px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:8px}
+.pstatus{font-size:.88rem;color:var(--slate);margin-top:10px;min-height:1.3em;text-align:center}
+.note{margin-top:34px;padding:16px 18px;border:1.5px dashed var(--line);border-radius:var(--r);color:var(--slate);font-size:.88rem}
+dialog{overflow-y:auto}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:560px){.sum{grid-template-columns:1fr 1fr}}
+.cond{font-size:.78rem;color:var(--slate);background:var(--paper);border-radius:10px;padding:10px 12px;margin:12px 0}
+.sig{width:100%;height:130px;border:1.5px solid var(--slate);border-radius:12px;background:#fff;touch-action:none;display:block}
+.tabs2{display:flex;gap:6px;margin-bottom:12px}
+.tabs2 button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-weight:600;cursor:pointer}
+.tabs2 button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pieces{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.pieces span{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--line);color:var(--slate)}
+.pieces span.ok{background:var(--ok);color:#fff}
+.idshot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.idshot img{max-width:220px;border-radius:10px;border:1px solid var(--line);display:block}
+.idph{width:220px;height:140px;border:1.5px dashed var(--slate);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--slate);font-size:.85rem;text-align:center;padding:10px}
+.privacy{font-size:.78rem;color:var(--slate);margin-top:10px}
+.reg-row{grid-template-columns:auto 1fr auto}
+.reg-row img{width:92px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.idview img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.who{font-size:.85rem;color:var(--slate);display:flex;gap:8px;align-items:center}
+.who button{background:none;border:0;color:var(--sea);font-weight:600;cursor:pointer;text-decoration:underline;padding:0}
+.demo-bar{background:#FBEFD5;color:#8A5A00;font-size:.85rem;text-align:center;padding:8px 14px}
+.track2{display:flex;gap:10px;flex-wrap:wrap;max-width:600px;margin-top:10px}
+.track2 input{flex:1 1 200px;padding:13px 15px;border:2px solid var(--line);border-radius:var(--r);background:#fff;font-family:"JetBrains Mono"}
+[hidden]{display:none!important}
+.app-version{text-align:center;font-size:.75rem;color:var(--slate);padding:6px 0 90px}
+.hidefile{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.camwrap{position:relative;background:#000;border-radius:12px;overflow:hidden;margin:10px 0;aspect-ratio:3/4;max-height:56vh}
+.camwrap video{width:100%;height:100%;object-fit:cover;display:block}
+.camframe{position:absolute;inset:6%;border:3px dashed rgba(255,255,255,.55);border-radius:10px;pointer-events:none}
+#printArea{display:none}
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important;position:absolute;left:0;top:0;width:210mm}
+  #printArea img{display:block;margin:0;padding:0}
+  #printArea .labpage{width:100mm;height:150mm;page-break-after:always}
+  #printArea.bor img{width:210mm;height:auto}
+  @page{size:A4;margin:0}
+}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18517532761"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-18517532761');
+</script>
+</head>
+<body>
+
+<div class="demo-bar" id="demoBar" hidden>Mode démonstration : les données restent dans ce navigateur. Renseignez la configuration Supabase pour passer en ligne.</div>
+<header class="top">
+  <a href="#" class="brand" data-go="suivi" aria-label="Accueil">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0E2A47"/><path d="M5 21c3 0 3-2.5 6-2.5s3 2.5 6 2.5 3-2.5 6-2.5 3 2.5 6 2.5" stroke="#0F7C78" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="12" y="8" width="10" height="8" rx="1.5" fill="#E3A72F"/></svg>
+    Tazzada Transport
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <button data-go="suivi" aria-current="true">Suivre un colis</button>
+    <button data-go="depart">Agence de départ</button>
+    <button data-go="arrivee">Agence d'arrivée</button>
+  </nav>
+  <div class="who" id="who"></div>
+</header>
+
+<main>
+<!-- ================= SUIVI CLIENT ================= -->
+<section class="view on" id="v-suivi">
+  <div class="hero">
+    <h1>Votre colis, de <em>Casablanca</em> à Mulhouse.</h1>
+    <p class="lead">Entrez le numéro de votre bordereau, ou ouvrez le lien reçu par WhatsApp.</p>
+    <form class="track" id="trackForm">
+      <input id="trackInput" placeholder="N° de bordereau" aria-label="Numéro de bordereau" autocomplete="off" inputmode="numeric">
+      <button class="btn">Suivre le colis</button>
+    </form>
+    <div class="track2" id="digitsRow" hidden><input id="trackDigits" inputmode="numeric" maxlength="4" placeholder="4 derniers chiffres du téléphone" aria-label="4 derniers chiffres du téléphone de l'expéditeur ou du destinataire"></div>
+    <p class="hint" id="demoHint"></p>
+    <p class="err" id="trackErr" role="alert"></p>
+  </div>
+  <div id="result"></div>
+</section>
+
+<!-- ================= CONNEXION AGENTS ================= -->
+<section class="view" id="v-login">
+  <div class="narrow">
+    <h1 style="font-size:clamp(1.9rem,4vw,2.6rem)">Espace agents</h1>
+    <p class="hint" style="margin-top:6px">Connectez-vous avec l'e-mail et le mot de passe fournis par le gérant.</p>
+    <form id="loginForm" class="panel" style="margin-top:18px">
+      <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" required autocomplete="username"></div>
+      <div class="field" style="margin-top:12px"><label for="lPass">Mot de passe</label><input id="lPass" type="password" required autocomplete="current-password"></div>
+      <p class="err" id="lErr" style="margin-top:8px"></p>
+      <button class="btn sea block" id="lBtn">Se connecter</button>
+      <p style="margin-top:14px;text-align:center"><button type="button" class="link-btn" id="forgotBtn">Mot de passe oublié ?</button></p>
+    </form>
+    <form id="forgotForm" class="panel" style="margin-top:18px" hidden>
+      <h3>Mot de passe oublié</h3>
+      <p class="hint" style="margin-bottom:12px">Indiquez votre e-mail : vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+      <div class="field"><label for="fEmail">E-mail</label><input id="fEmail" type="email" required autocomplete="username"></div>
+      <p class="err" id="fErr" style="margin-top:8px"></p>
+      <p class="ok-msg" id="fOk" hidden></p>
+      <button class="btn sea block" id="fBtn">Recevoir le lien par e-mail</button>
+      <p style="margin-top:14px;text-align:center"><button type="button" class="link-btn" id="backLoginBtn">← Retour à la connexion</button></p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= NOUVEAU MOT DE PASSE (lien reçu par e-mail) ================= -->
+<section class="view" id="v-newpass">
+  <div class="narrow">
+    <h1 style="font-size:clamp(1.9rem,4vw,2.6rem)">Nouveau mot de passe</h1>
+    <p class="hint" style="margin-top:6px">Choisissez votre nouveau mot de passe (8 caractères minimum).</p>
+    <form id="newPassForm" class="panel" style="margin-top:18px">
+      <div class="field"><label for="nPass">Nouveau mot de passe</label><input id="nPass" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="field" style="margin-top:12px"><label for="nPass2">Confirmer le mot de passe</label><input id="nPass2" type="password" required minlength="8" autocomplete="new-password"></div>
+      <p class="err" id="nErr" style="margin-top:8px"></p>
+      <button class="btn sea block" id="nBtn">Enregistrer le mot de passe</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= AGENCE DE DÉPART ================= -->
+<section class="view" id="v-depart">
+  <div class="ag-head">
+    <div><h1>Agence de Casablanca</h1><p>Enregistrez le colis, imprimez l'étiquette et collez-la sur le carton.</p></div>
+    <button class="btn sea" id="newBtn">+ Nouveau bordereau</button>
+  </div>
+  <div class="ship" id="shipBar"></div>
+  <div class="toolbar"><input id="search" placeholder="Rechercher : numéro, nom, téléphone…" aria-label="Rechercher"></div>
+  <div class="list" id="depList"></div>
+  <h3 style="margin:34px 0 6px;font-size:1.15rem">Registre des expéditeurs</h3>
+  <p class="hint" style="margin-bottom:10px">En cas de problème, retrouvez l'identité de l'expéditeur d'un colis, avec la photo de sa pièce.</p>
+  <div class="toolbar"><input id="regSearch" placeholder="N° de bordereau, nom, n° de CIN, téléphone…" aria-label="Rechercher dans le registre"></div>
+  <div class="list" id="regList"></div>
+</section>
+
+<!-- ================= AGENCE D'ARRIVÉE ================= -->
+<section class="view" id="v-arrivee">
+  <div class="narrow">
+    <div class="ag-head" style="margin-bottom:14px"><div><h1>Agence de Mulhouse</h1><p>Scannez l'étiquette de chaque colis qui arrive. L'expéditeur est prévenu par WhatsApp.</p></div></div>
+    <button class="btn sea block" id="camBtn">Scanner un colis</button>
+    <div id="reader" style="margin-top:10px"></div>
+    <p class="err" id="camErr" role="alert"></p>
+    <div class="or">ou saisir le numéro</div>
+    <form class="manual" id="manualForm"><input id="manualInput" placeholder="N° de bordereau" aria-label="Numéro de bordereau" inputmode="numeric"><button class="btn">Valider</button></form>
+    <div class="res" id="arrRes"></div>
+    <h3 style="margin:30px 0 10px;font-size:1.1rem">Colis à l'agence, en attente du destinataire</h3>
+    <div class="list" id="waitList"></div>
+  </div>
+
+</section>
+</main>
+
+<!-- Nouveau colis -->
+<dialog id="dlgNew">
+  <form class="dlg" id="newForm" method="dialog">
+    <h3>Nouveau bordereau</h3>
+    <p class="sub" id="newSub">Agence de départ : Casablanca</p>
+    <fieldset><legend>Expéditeur</legend>
+      <div class="grid2">
+        <div class="field"><label for="sL">Nom</label><input id="sL" required></div>
+        <div class="field"><label for="sF">Prénom</label><input id="sF" required></div>
+        <div class="field"><label for="sP">Téléphone WhatsApp</label><input id="sP" type="tel" class="tel2" inputmode="tel" autocomplete="off" required placeholder="06 12 34 56 78"><p class="tel-hint" data-for="sP"></p></div>
+        <div class="field"><label for="sC">Ville</label><input id="sC" required value="Casablanca"></div>
+      </div>
+    </fieldset>
+    <div class="grid2" style="margin:-4px 0 12px">
+      <div class="field"><label for="sIdType">Pièce d'identité</label><select id="sIdType"><option>CIN</option><option>Passeport</option><option>Carte de séjour</option></select></div>
+    </div>
+    <label>Photo de la pièce d'identité de l'expéditeur</label>
+    <div class="idshot" style="margin-bottom:6px"><div id="sIdPrev" class="idph">Aucune photo</div>
+      <div class="stack" style="gap:6px">
+        <button type="button" class="btn sea small" id="sPhotoBtn">Prendre la photo</button>
+        <button type="button" class="btn ghost small" id="sFileBtn">Choisir une image</button>
+      </div></div>
+    <input type="file" id="sPhoto" accept="image/*" capture="environment" class="hidefile" tabindex="-1">
+    <p class="pstatus" id="sPhotoMsg" role="status"></p>
+    <fieldset><legend>Destinataire</legend>
+      <div class="grid2">
+        <div class="field"><label for="rL">Nom</label><input id="rL" required></div>
+        <div class="field"><label for="rF">Prénom</label><input id="rF" required></div>
+        <div class="field"><label for="rP">Téléphone WhatsApp</label><input id="rP" type="tel" class="tel2" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"><p class="tel-hint" data-for="rP"></p></div>
+      </div>
+      <p class="hint">Pas de ville à saisir : le colis est remis à l'agence d'arrivée choisie plus bas.</p>
+    </fieldset>
+    <div class="grid2">
+      <div class="field"><label for="dest">Agence d'arrivée</label><select id="dest"></select></div>
+      <div class="field"><label for="num">N° de bordereau <span class="hint">(automatique)</span></label><input id="num" required autocomplete="off" inputmode="numeric" style="text-transform:uppercase"></div>
+    </div>
+    <fieldset style="margin-top:16px"><legend>Envoi</legend>
+      <div class="sum">
+        <div class="field"><label for="nb">Nbr. colis</label><input id="nb" type="number" min="1" max="50" value="1" required></div>
+        <div class="field"><label for="kg">Nbr. kg</label><input id="kg" type="number" min="0" step="0.1" required></div>
+        <div class="field"><label for="prix">Prix TTC (DH) <span class="hint" id="prixHint"></span></label><input id="prix" type="number" min="0" step="1"></div>
+        <div class="field"><label for="val">Valeur (DH)</label><input id="val" type="number" min="0" step="1"></div>
+        <div class="field"><label for="desig">Désignation</label><select id="desig"><option>Colis</option><option>Sac</option><option>Valise</option><option>Autre</option></select></div>
+        <div class="field" id="desigAutreWrap" hidden><label for="desigAutre">Précisez</label><input id="desigAutre" placeholder="Ex. carton de vêtements"></div>
+      </div>
+      <label style="margin-top:14px">Photo du colis <span class="hint">(facultatif, utile en cas de litige)</span></label>
+      <div class="idshot" style="margin-bottom:6px"><div id="sColisPrev" class="idph">Aucune photo</div>
+        <div class="stack" style="gap:6px">
+          <button type="button" class="btn sea small" id="sColisBtn">Prendre la photo du colis</button>
+          <button type="button" class="btn ghost small" id="sColisFileBtn">Choisir une image</button>
+        </div></div>
+      <input type="file" id="sColis" accept="image/*" capture="environment" class="hidefile" tabindex="-1">
+      <p class="pstatus" id="sColisMsg" role="status"></p>
+    </fieldset>
+    <div class="cond" id="condTxt"></div>
+    <label>Signature de l'expéditeur</label>
+    <canvas class="sig" id="sigSend"></canvas>
+    <button type="button" class="btn ghost small" id="sigSendClear" style="margin-top:6px">Effacer la signature</button>
+    <p class="err" id="newErr"></p>
+    <div class="actions">
+      <button class="btn ghost" value="cancel" formnovalidate>Annuler</button>
+      <button class="btn sea" id="newOk" value="ok">Enregistrer et imprimer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Caméra intégrée : la photo est prise DANS l'application -->
+<dialog id="dlgCam">
+  <div class="dlg">
+    <h3 id="camTitle">Prendre la photo</h3>
+    <p class="sub" id="camSub">Cadrez puis appuyez sur Capturer.</p>
+    <div class="camwrap"><video id="camVideo" playsinline autoplay muted></video><div class="camframe"></div></div>
+    <p class="pstatus" id="camMsg" role="status"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="camCancel">Annuler</button>
+      <button type="button" class="btn ghost" id="camFile">Appareil photo du téléphone</button>
+      <button type="button" class="btn sea" id="camShot">Capturer</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Étiquette -->
+<dialog id="dlgLabel">
+  <div class="dlg">
+    <h3>Bordereau et étiquettes</h3>
+    <p class="sub" id="labelSub"></p>
+    <a class="btn wa block wa-top" id="waSenderTop" target="_blank" rel="noopener">Envoyer le message WhatsApp à l'expéditeur</a>
+    <button type="button" class="btn ghost block edit-btn" id="editBtn">✏️ Modifier le bordereau</button>
+    <div class="tabs2"><button type="button" id="tB" aria-pressed="true">Bordereau numérique</button><button type="button" id="tL" aria-pressed="false">Étiquette</button></div>
+    <div class="label-prev" id="borPrev"></div>
+    <div class="label-prev" id="labelPrev" hidden></div>
+    <p class="pstatus" id="pStatus" role="status"></p>
+    <div class="actions">
+      <button class="btn ghost" id="labelClose">Fermer</button>
+      <button type="button" class="btn sea" id="labelShare">Imprimer</button>
+      <button type="button" class="btn ghost" id="printBorA4">Télécharger le bordereau</button>
+    </div>
+    <div class="stack" style="display:none">
+      <button type="button" class="btn ghost block" id="labelPrint">Imprimer (Bluetooth)</button>
+      <button type="button" class="btn ghost block" id="printLabelA4">Imprimer les étiquettes sur papier A4</button>
+      <button type="button" class="btn ghost small" id="printHelpBtn">Comment imprimer ?</button>
+      <button type="button" class="btn ghost small" id="pDiag">Diagnostic de l'imprimante</button>
+    </div>
+    <div class="cond" id="printHelpBox" hidden style="display:none;margin-top:10px"></div>
+    <p class="hint" id="pHelp" hidden></p>
+    <div class="cond" id="pDiagOut" hidden style="display:none;margin-top:10px"></div>
+    <div class="stack" style="margin-top:12px">
+      <button class="btn wa block" id="borShare" hidden>Envoyer le bordereau à l'expéditeur (image WhatsApp)</button>
+      <a class="btn ghost" id="labelWa" target="_blank" rel="noopener" hidden>Envoyer seulement le lien de suivi</a>
+    </div>
+  </div>
+</dialog>
+
+<!-- Modification d'un bordereau -->
+<dialog id="dlgEdit"><div class="dlg">
+  <h3>Modifier le bordereau</h3>
+  <p class="sub" id="editSub"></p>
+  <fieldset><legend>Expéditeur</legend>
+    <div class="grid2">
+      <div class="field"><label for="eSL">Nom</label><input id="eSL"></div>
+      <div class="field"><label for="eSF">Prénom</label><input id="eSF"></div>
+      <div class="field"><label for="eSP">Téléphone WhatsApp</label><input id="eSP" type="tel" class="tel2" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"><p class="tel-hint" data-for="eSP"></p></div>
+      <div class="field"><label for="eSC">Ville</label><input id="eSC"></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>Destinataire</legend>
+    <div class="grid2">
+      <div class="field"><label for="eRL">Nom</label><input id="eRL"></div>
+      <div class="field"><label for="eRF">Prénom</label><input id="eRF"></div>
+      <div class="field"><label for="eRP">Téléphone WhatsApp</label><input id="eRP" type="tel" class="tel2" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"><p class="tel-hint" data-for="eRP"></p></div>
+      <div class="field"><label for="eDest">Agence d'arrivée</label><select id="eDest"></select></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>Envoi</legend>
+    <div class="grid2">
+      <div class="field"><label for="eNb">Nbr. colis</label><input id="eNb" type="number" min="1" max="50"></div>
+      <div class="field"><label for="eKg">Nbr. kg</label><input id="eKg" type="number" min="0" step="0.1"></div>
+      <div class="field"><label for="ePrix">Prix TTC (DH)</label><input id="ePrix" type="number" min="0" step="1"></div>
+      <div class="field"><label for="eVal">Valeur (DH)</label><input id="eVal" type="number" min="0" step="1"></div>
+      <div class="field"><label for="eDesig">Désignation</label><input id="eDesig" list="desigList"></div>
+    </div>
+    <datalist id="desigList"><option>Colis</option><option>Sac</option><option>Valise</option></datalist>
+  </fieldset>
+  <p class="hint">Le numéro, la signature et les photos ne peuvent pas être modifiés.</p>
+  <p class="err" id="editErr" style="margin-top:8px"></p>
+  <div class="actions"><button type="button" class="btn ghost" id="editCancel">Annuler</button><button type="button" class="btn sea" id="editOk">Enregistrer les modifications</button></div>
+</div></dialog>
+
+<!-- Suppression d'un bordereau (gérant) -->
+<dialog id="dlgDel"><div class="dlg">
+  <h3>Supprimer ce bordereau ?</h3>
+  <p class="sub">Cette action est définitive : le bordereau et tout son suivi seront effacés.</p>
+  <div class="del-info" id="delInfo"></div>
+  <div class="field" style="margin-top:14px"><label for="delConfirm">Pour confirmer, tapez le numéro <span class="mono" id="delCodeHint"></span></label><input id="delConfirm" autocomplete="off" inputmode="numeric" style="text-transform:uppercase"></div>
+  <p class="err" id="delErr" style="margin-top:8px"></p>
+  <div class="actions"><button type="button" class="btn ghost" id="delCancel">Annuler</button><button type="button" class="btn btn-danger" id="delOk" disabled>Supprimer définitivement</button></div>
+</div></dialog>
+
+<!-- Remise -->
+<dialog id="dlgGive">
+  <form class="dlg" method="dialog" id="giveForm">
+    <h3>Remettre le colis</h3>
+    <p class="sub mono" id="giveSub"></p>
+    <div class="field"><label for="gName">Nom et prénom (comme sur la pièce d'identité)</label><input id="gName" required></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="field"><label for="gType">Pièce d'identité</label><select id="gType"><option>Carte d'identité</option><option>Passeport</option><option>Titre de séjour</option><option>Permis de conduire</option></select></div>
+      <div class="field"><label for="gNum">Numéro de la pièce</label><input id="gNum" required autocomplete="off" style="text-transform:uppercase"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label for="gRel">Lien avec le destinataire</label><select id="gRel"><option>Destinataire lui-même</option><option>Membre de la famille</option><option>Autre personne mandatée</option></select></div>
+    <label class="chk" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:500"><input type="checkbox" id="gSeen" style="width:20px;height:20px;margin-top:2px"> J'ai vérifié la pièce d'identité : la photo et le nom correspondent à la personne.</label>
+    <p class="err" id="giveErr"></p>
+    <label style="margin-top:6px">Signature (facultatif)</label>
+    <canvas class="sig" id="sigPad"></canvas>
+    <button type="button" class="btn ghost small" id="sigClear" style="margin-top:8px">Effacer</button>
+    <p class="privacy">En France, la pièce est seulement présentée : aucune photo n'est prise. Seuls le type et le numéro sont notés.</p>
+    <div class="actions"><button class="btn ghost" value="cancel" formnovalidate>Annuler</button><button class="btn sea" value="ok" id="giveOk">Confirmer la remise</button></div>
+  </form>
+</dialog>
+
+<!-- Pièce d'identité (agence seulement) -->
+<dialog id="dlgId"><div class="dlg idview"><h3 id="idTitle"></h3><p class="sub" id="idSub"></p><div id="idBody"></div><div class="actions"><button class="btn ghost" onclick="this.closest('dialog').close()">Fermer</button></div></div></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+/* ================= CONNEXION À LA BASE — à remplir une seule fois =================
+   Supabase > Project Settings > API : copiez « Project URL » et la clé « anon public ».
+   Cette clé peut être publique : la sécurité est assurée par les règles de la base.
+   Laissez vide pour le mode démonstration (données dans le navigateur). */
+const CONFIG={
+  SUPABASE_URL:'https://gbpomureupsijbmarpau.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_p1LzVxrsjgQsNKoUCj9SCw_dwfveJ-5'
+};
+
+/* ================= Réglages (à adapter) ================= */
+const AGENCE_DEPART='Casablanca';
+const PRIX_KG=20;                            // tarif en DH par kilo (calcul automatique du prix)
+const AGENCES_ARRIVEE=['Mulhouse'];          // ajoutez d'autres agences ici
+const PAYS_ARRIVEE='France';
+const SOCIETE={nom:'Tazzada Transport',adresse:'Lotissement Khadija, Hay Osra, Rue 10, N° 76 · Aïn Chock, Casablanca',tel:'+212 6 05 52 82 79 · +212 6 24 25 00 88'};
+const CONDITIONS=['Tout bagage perdu ou endommagé doit être déclaré ou réclamé dans un délai maximum de 15 jours.','Tout bagage d\'une valeur supérieure à 1 000 DH doit être déclaré.'];
+
+/* ================= Étapes ================= */
+const STEPS={
+  reg: {n:0, label:s=>`Enregistré à l'agence de ${s.from}`, cls:'b-reg', short:'Enregistré'},
+  sent:{n:1, label:s=>`En route vers l'agence de ${s.dest}`, cls:'b-sent', short:'En route'},
+  arr: {n:2, label:s=>`Arrivé à l'agence de ${s.dest}`, cls:'b-arr', short:'Arrivé'},
+  done:{n:3, label:()=>`Remis au destinataire`, cls:'b-done', short:'Remis'}
+};
+
+/* ================= Données ================= */
+const KEY='tazzada_v3';
+const $=q=>document.querySelector(q);
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ago=h=>new Date(Date.now()-h*36e5).toISOString();
+const fmt=i=>new Date(i).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const status=s=>s.events.length?s.events[s.events.length-1].step:'reg';
+const initials=n=>String(n||'').trim().split(/\s+/).map((w,i,a)=>i===a.length-1?w:w[0]+'.').join(' ');
+const maskId=n=>{n=String(n||'');return n.length>3?'•'.repeat(Math.max(0,n.length-3))+n.slice(-3):n};
+function seed(){
+  const mk=(code,sF,sL,sP,rF,rL,rP,rC,nb,kg,prix,evs)=>({code,from:AGENCE_DEPART,dest:'Mulhouse',sF,sL,sP,sC:'Casablanca',rF,rL,rP,rC,nb,kg,prix,desig:'Colis',val:'',arrived:evs.some(e=>e[0]==='arr')?[...Array(nb)].map((_,i)=>i+1):[],created:ago(evs[0][1]),events:evs.map(([step,h])=>({step,at:ago(h)}))});
+  return [
+    mk('0000788','Tarik','Elidrissi','0661234567','Safaa','Charif','0970460660','Mulhouse',4,51,'',[['reg',2]]),
+    mk('0000787','Fatima','Bennani','0670112233','Karim','Bennani','0698765432','Colmar',2,23,'',[['reg',30],['sent',26]]),
+    mk('0000786','Mehdi','Alaoui','0655443322','Nadia','Alaoui','0644556677','Mulhouse',1,12,'',[['reg',90],['sent',86],['arr',5]]),
+    mk('0000785','Omar','Tazi','0699887766','Leila','Tazi','0633221100','Saint-Louis',3,40,'',[['reg',200],['sent',196],['arr',100],['done',80]])
+  ].map((s,i)=>{s.cle='demo';s.sId={type:'CIN',num:['BE482913','BK117305','BH903128','BJ556470'][i],photo:null};if(s.code==='0000785')s.events[3].proof={name:'Leila Tazi',idType:"Carte d'identité",idNum:'X1234567',rel:'Destinataire lui-même',seen:true,sig:null};return s});
+}
+const ONLINE=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase);
+/* Lien « mot de passe oublié » : on lit l'adresse AVANT que Supabase ne la nettoie */
+const RECOVERY=/type=recovery/.test(location.hash+location.search);
+const RECOVERY_ERR=/error_code=|error=access_denied/.test(location.hash+location.search);
+let IN_RECOVERY=false;
+const sb=ONLINE?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY):null;
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')IN_RECOVERY=true});
+let AGENT=null,pendingView=null;
+let DB=[];
+if(!ONLINE){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!DB)DB=seed();}
+const save=()=>{if(ONLINE)return;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const randKey=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
+const rowToS=r=>({code:r.code,cle:r.cle,from:r.agence_depart,dest:r.agence_arrivee,sL:r.exp_nom,sF:r.exp_prenom,sP:r.exp_tel,sC:r.exp_ville,
+  sId:{type:r.exp_piece_type,num:r.exp_piece_num,photo:r.exp_piece_photo},sig:r.exp_signature,rL:r.dest_nom,rF:r.dest_prenom,rP:r.dest_tel||'',rC:r.dest_ville||'',
+  nb:r.nb_colis,kg:r.poids_kg,desig:r.designation,val:r.valeur||'',prix:r.prix_ttc||'',arrived:r.cartons_arrives||[],photoColis:r.photo_colis||null,created:r.cree_le,
+  events:(r.evenements||[]).sort((a,b)=>new Date(a.le)-new Date(b.le)).map(e=>e.remise?{step:e.etape,at:e.le,proof:e.remise}:{step:e.etape,at:e.le})});
+async function loadAll(){if(!ONLINE||!AGENT)return;const {data,error}=await sb.from('envois').select('*,evenements(*)').order('cree_le',{ascending:false}).limit(1000);if(error){toast('Chargement impossible : '+error.message);return}DB=data.map(rowToS)}
+async function fetchOne(code){if(!ONLINE||!AGENT)return null;const {data}=await sb.from('envois').select('*,evenements(*)').eq('code',code).maybeSingle();if(!data)return null;const s=rowToS(data),i=DB.findIndex(x=>x.code===s.code);if(i>=0)DB[i]=s;else DB.unshift(s);return s}
+async function saveArrived(s){if(!ONLINE){save();return}const {error}=await sb.from('envois').update({cartons_arrives:s.arrived}).eq('code',s.code);if(error)toast('Erreur : '+error.message)}
+async function createEnvoi(s){
+  s.events=[];
+  if(!ONLINE){DB.unshift(s);s.events.push({step:'reg',at:s.created});save();return}
+  const up=async(d,nm)=>{const blob=await (await fetch(d)).blob(),p=`${s.code}-${nm}-${randKey(10)}.jpg`;
+    const {error}=await sb.storage.from('pieces').upload(p,blob,{contentType:'image/jpeg'});if(error)throw new Error('Photo non enregistrée : '+error.message);return p};
+  let path=null,colis=null;
+  if(s.sId.photo)path=await up(s.sId.photo,'piece');
+  if(s.photoColis)colis=await up(s.photoColis,'colis');
+  const {error}=await sb.from('envois').insert({code:s.code,cle:s.cle,agence_depart:s.from,agence_arrivee:s.dest,exp_nom:s.sL,exp_prenom:s.sF,exp_tel:s.sP,exp_ville:s.sC,
+    exp_piece_type:s.sId.type,exp_piece_num:s.sId.num,exp_piece_photo:path,exp_signature:s.sig,dest_nom:s.rL,dest_prenom:s.rF,dest_tel:s.rP||null,dest_ville:null,
+    nb_colis:s.nb,poids_kg:s.kg===''?null:+s.kg,designation:s.desig,valeur:s.val||null,prix_ttc:s.prix===''?null:+s.prix,photo_colis:colis});
+  if(error)throw new Error(error.code==='23505'?`Le bordereau n° ${s.code} existe déjà. Vérifiez le numéro.`:'Enregistrement impossible : '+error.message);
+  s.sId={...s.sId,photo:path};DB.unshift(s);await addEvent(s,'reg');
+}
+async function photoUrl(s){const p=s.sId&&s.sId.photo;if(!p)return null;if(!ONLINE||p.startsWith('data:'))return p;
+  const {data,error}=await sb.storage.from('pieces').createSignedUrl(p,120);if(error)return null;
+  sb.from('journal').insert({action:'voir_piece',code:s.code}).then(()=>{});return data.signedUrl}
+async function colisUrl(s){const p=s.photoColis;if(!p)return null;if(!ONLINE||p.startsWith('data:'))return p;
+  const {data,error}=await sb.storage.from('pieces').createSignedUrl(p,120);if(error)return null;
+  sb.from('journal').insert({action:'voir_colis',code:s.code}).then(()=>{});return data.signedUrl}
+/* Numéro de bordereau normalisé : un numéro uniquement en chiffres est toujours sur 7 chiffres
+   (1000, 01000 et 0001000 sont le MÊME bordereau → « 0001000 ») */
+const normCode=c=>{const v=String(c??'').trim().toUpperCase();return /^\d+$/.test(v)?v.padStart(7,'0'):v};
+/* Recherche : d'abord le numéro EXACT (évite de confondre « 1000 » et « 0001000 » tant que l'ancien doublon existe), puis le numéro normalisé */
+const find=c=>{const e=String(c??'').trim().toUpperCase(),n=normCode(c);return DB.find(x=>String(x.code).toUpperCase()===e)||DB.find(x=>normCode(x.code)===n)};
+function localNextCode(){let n=0;DB.forEach(s=>{const m=String(s.code).match(/(\d+)\s*$/);if(m)n=Math.max(n,+m[1])});return normCode(String(n+1))}
+let NUM_AUTO_OK=true;
+async function nextCode(){if(!ONLINE)return localNextCode();const {data,error}=await sb.rpc('prochain_numero');if(error||!data){NUM_AUTO_OK=false;return localNextCode()}NUM_AUTO_OK=true;return normCode(String(data))}
+async function addEvent(s,step,remise){const ev={step,at:new Date().toISOString()};if(remise)ev.proof=remise;
+  if(ONLINE){const {error}=await sb.from('evenements').insert({code:s.code,etape:step,remise:remise||null});if(error){toast('Erreur : '+error.message);throw error}}
+  s.events.push(ev);save()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
+
+/* ================= WhatsApp gratuit (wa.me, envoi en 1 clic) ================= */
+function waNum(p,cc){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d=cc+d.slice(1);return d}
+const trackLink=s=>location.origin+location.pathname+'#suivi/'+s.code+'/'+(s.cle||'');
+const waLink=(num,msg)=>`https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+const plur=n=>n>1?`vos ${n} colis`:'votre colis';
+const msgReg=s=>`Bonjour ${s.sF}, ${SOCIETE.nom} : ${plur(s.nb)} (bordereau n° ${s.code}, ${s.kg} kg) pour ${s.rF} ${s.rL} ${s.nb>1?'sont enregistrés':'est enregistré'} à notre agence de ${s.from}. Suivi : ${trackLink(s)}`;
+const msgArr=s=>`Bonjour ${s.sF}, bonne nouvelle : ${plur(s.nb)} (bordereau n° ${s.code}) ${s.nb>1?'sont bien arrivés':'est bien arrivé'} à notre agence de ${s.dest}. ${SOCIETE.nom}. Suivi : ${trackLink(s)}`;
+const msgRcv=s=>`Bonjour ${s.rF}, ${s.nb>1?s.nb+' colis':'un colis'} de ${s.sF} ${s.sL} vous ${s.nb>1?'attendent':'attend'} à notre agence ${SOCIETE.nom} de ${s.dest}. Bordereau n° ${s.code}.`;
+const waSender=(s,m)=>waLink(waNum(s.sP,'212'),m);
+const waRecipient=s=>waLink(waNum(s.rP,'33'),msgRcv(s));
+
+/* ================= Navigation ================= */
+function go(v){
+  if(ONLINE&&(v==='depart'||v==='arrivee')){
+    if(!AGENT){pendingView=v;v='login'}
+    else if(AGENT.role!=='admin'&&(v==='depart')!==(AGENT.role==='depart')){toast(`Votre compte est réservé à l'agence ${AGENT.role==='depart'?'de départ':"d'arrivée"}.`);v=AGENT.role==='depart'?'depart':'arrivee'}
+  }
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
+  if(v!=='arrivee')stopCam();
+  if(v==='depart'){renderDep();renderReg();history.replaceState(null,'','#depart');if(ONLINE)loadAll().then(()=>{renderDep();renderReg()})}
+  else if(v==='arrivee'){renderWait();history.replaceState(null,'','#arrivee');if(ONLINE)loadAll().then(renderWait)}
+  else if(v==='login'){setTimeout(()=>$('#lEmail').focus(),50)}
+  else if(!location.hash.startsWith('#suivi/'))history.replaceState(null,'',location.pathname);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}
+  const d=e.target.closest('[data-demo]');if(d){$('#trackInput').value=d.dataset.demo;showTracking(d.dataset.demo,'demo')}
+});
+
+/* ================= Suivi client ================= */
+function routeSVG(s){
+  const n=STEPS[status(s)].n, X=[70,330,610,880], Y=70, done='#7FD1B9', todo='rgba(255,255,255,.22)';
+  const px=[X[0],(X[0]+X[2])/2,X[2],X[3]][n];
+  let o=`<svg class="route" viewBox="0 0 950 120" role="img" aria-label="Position du colis">`;
+  o+=`<line x1="${X[0]}" y1="${Y}" x2="${X[3]}" y2="${Y}" stroke="${todo}" stroke-width="4" stroke-linecap="round"/>`;
+  if(px>X[0])o+=`<line x1="${X[0]}" y1="${Y}" x2="${px}" y2="${Y}" stroke="${done}" stroke-width="4" stroke-linecap="round"/>`;
+  if(n===1)o+=`<line x1="${px}" y1="${Y}" x2="${X[2]}" y2="${Y}" stroke="#E3A72F" stroke-width="4" class="dash"/>`;
+  [0,2,3].forEach(i=>{const r=n>=(i===0?0:i===2?2:3);o+=`<circle cx="${X[i]}" cy="${Y}" r="10" fill="${r?done:'#0E2A47'}" stroke="${r?done:'rgba(255,255,255,.45)'}" stroke-width="2.5"/>`});
+  o+=`<text x="${(X[0]+X[2])/2}" y="${Y+38}" text-anchor="middle" fill="rgba(255,255,255,.45)" font-size="13" font-family="Instrument Sans" letter-spacing="2">MAROC → FRANCE</text>`;
+  const col=n===3?done:'#E3A72F';
+  o+=`<g transform="translate(${px} ${Y})">${n<3?`<circle r="14" fill="${col}" class="pulse"/>`:''}<rect x="-15" y="-15" width="30" height="30" rx="5" fill="${col}" stroke="#0E2A47" stroke-width="3"/><path d="M-15 -4H15M0 -15V-4" stroke="#0E2A47" stroke-width="2.5"/></g></svg>`;
+  const L=[[s.from,'Agence de départ'],['Transport','En route'],[s.dest,"Agence d'arrivée"],[s.rF+' '+s.rL,'Remis']];
+  return o+`<div class="legend">${L.map(l=>`<div><b>${esc(l[0])}</b><span>${l[1]}</span></div>`).join('')}</div>`;
+}
+async function showTracking(c,key){
+  c=String(c).trim().toUpperCase();$('#trackErr').textContent='';let s=null;
+  if(!ONLINE)s=find(c);
+  else if(AGENT){s=find(c)||await fetchOne(c)}
+  else{
+    if(!key){$('#result').innerHTML='';$('#digitsRow').hidden=false;$('#trackErr').textContent='Saisissez aussi les 4 derniers chiffres du téléphone de l\'expéditeur ou du destinataire.';$('#trackDigits').focus();return}
+    const {data,error}=await sb.rpc('suivi_public',{p_code:c,p_cle:key});if(error){$('#trackErr').textContent='Le suivi est momentanément indisponible. Réessayez dans quelques minutes.';return}s=data;
+  }
+  if(!s){$('#result').innerHTML='';$('#trackErr').textContent=ONLINE&&!AGENT?'Numéro ou code incorrect. Vérifiez le numéro du bordereau et les 4 derniers chiffres du téléphone.':`Aucun envoi ne porte le numéro « ${c} ». Vérifiez le numéro de bordereau.`;return}
+  history.replaceState(null,'','#suivi/'+s.code+(key&&key.length>4?'/'+key:''));
+  const st=status(s),last=s.events[s.events.length-1];
+  $('#result').innerHTML=`<div class="route-card"><div class="route-head"><div><span class="mono" style="opacity:.7">Bordereau ${s.code} · ${s.nb} colis</span> <span class="badge ${STEPS[st].cls}">${STEPS[st].short}</span><h2>${esc(STEPS[st].label(s))}</h2><div class="meta">${fmt(last.at)}</div></div></div>${routeSVG(s)}</div>
+  <div class="details"><div class="panel"><h3>Historique</h3><ol class="tl">${[...s.events].reverse().map((e,i)=>`<li class="${i===0?'now':''}"><div class="t">${esc(STEPS[e.step].label(s))}</div><div class="m">${fmt(e.at)}</div>${e.proof?`<div class="proof m">Récupéré par <b>${esc(initials(e.proof.name))}</b> · identité vérifiée</div>`:''}</li>`).join('')}</ol></div>
+  <div class="panel"><h3>Informations</h3><dl class="kv"><dt>Expéditeur</dt><dd>${esc(s.sF+' '+s.sL)}<br><span class="hint">${esc(s.sC)}</span></dd><dt>Destinataire</dt><dd>${esc(s.rF+' '+s.rL)}</dd><dt>Bordereau</dt><dd class="mono">${esc(s.code)}</dd><dt>Envoi</dt><dd>${s.nb} colis · ${s.kg} kg</dd><dt>Agence d'arrivée</dt><dd>${esc(s.dest)}</dd><dt>Enregistré le</dt><dd>${fmt(s.created)}</dd></dl></div></div>`;
+}
+$('#trackForm').onsubmit=e=>{e.preventDefault();const v=normCode($('#trackInput').value);if(!v){$('#trackErr').textContent='Saisissez le numéro de bordereau.';return}showTracking(v,$('#trackDigits').value.trim())};
+function demoHint(){if(ONLINE){$('#demoHint').innerHTML='';return}$('#demoHint').innerHTML='Exemples : '+DB.slice(0,4).map(s=>`<button data-demo="${s.code}">${s.code}</button>`).join(' ')}
+
+/* ================= Téléphones écrits 2 chiffres par 2 chiffres =================
+   « 0605528279 » → « 06 05 52 82 79 ». Les numéros internationaux (+33…, 0033…) gardent l'indicatif à part. */
+function fmtTel(v){
+  v=String(v??'');const plus=v.trim().startsWith('+');let d=v.replace(/\D/g,'');
+  if(!d)return plus?'+':'';
+  let pre='';
+  if(plus){const m=d.match(/^(212|33|32|31|34|39|49|41|44|1)/);pre='+'+(m?m[1]:d.slice(0,3))+' ';d=d.slice(pre.length-2)}
+  else if(d.startsWith('00')){const m=d.slice(2).match(/^(212|33|32|31|34|39|49|41|44|1)/);const cc=m?m[1]:d.slice(2,5);pre='00'+cc+' ';d=d.slice(2+cc.length)}
+  // International : premier chiffre seul puis 2 par 2 (+33 6 12 34 56 78) ; national : 2 par 2 (06 12 34 56 78)
+  const body=pre?(d.length?[d[0]].concat(d.slice(1).match(/.{1,2}/g)||[]):[]):(d.match(/.{1,2}/g)||[]);
+  return (pre+body.join(' ')).trim();
+}
+/* Message d'aide : un numéro marocain ou français à 10 chiffres (06…, 07…) */
+function telCheck(inp){
+  const h=document.querySelector('.tel-hint[data-for="'+inp.id+'"]');if(!h)return;
+  const v=inp.value.trim(),d=v.replace(/\D/g,'');
+  if(!d||v.startsWith('+')||d.startsWith('00')){h.textContent='';inp.classList.remove('tel-bad');return}
+  if(d.length<10){h.textContent='Numéro incomplet : '+d.length+' chiffres sur 10.';inp.classList.add('tel-bad')}
+  else if(d.length>10){h.textContent='Numéro trop long : '+d.length+' chiffres (10 attendus).';inp.classList.add('tel-bad')}
+  else{h.textContent='';inp.classList.remove('tel-bad')}
+}
+document.querySelectorAll('.tel2').forEach(inp=>{
+  inp.addEventListener('input',()=>{
+    const before=inp.value,pos=inp.selectionStart??before.length;
+    const digitsBefore=before.slice(0,pos).replace(/[^\d+]/g,'').length;
+    const f=fmtTel(before);inp.value=f;
+    // remet le curseur au bon endroit après l'ajout des espaces
+    let i=0,n=0;while(i<f.length&&n<digitsBefore){if(/[\d+]/.test(f[i]))n++;i++}
+    try{inp.setSelectionRange(i,i)}catch(e){}
+    telCheck(inp);
+  });
+  inp.addEventListener('blur',()=>telCheck(inp));
+});
+
+/* ================= Modifier un bordereau =================
+   Gérant : toujours. Agent de départ : tant que le colis n'est pas expédié.
+   (la base vérifie les mêmes règles : fonction modifier_envoi) */
+const canEdit=s=>!ONLINE||!!(AGENT&&(AGENT.role==='admin'||(AGENT.role==='depart'&&status(s)==='reg')));
+let editCode=null;
+function openEdit(code){
+  const s=find(code);if(!s)return;
+  if(!canEdit(s)){toast('Ce bordereau est déjà expédié : seul le gérant peut le modifier.');return}
+  editCode=s.code;
+  const ag=AGENCES_ARRIVEE.includes(s.dest)?AGENCES_ARRIVEE:[s.dest,...AGENCES_ARRIVEE];
+  $('#eDest').innerHTML=ag.map(a=>`<option>${esc(a)}</option>`).join('');
+  const set=(id,v)=>{$('#'+id).value=v??''};
+  set('eSL',s.sL);set('eSF',s.sF);set('eSP',fmtTel(s.sP));set('eSC',s.sC);set('eRL',s.rL);set('eRF',s.rF);set('eRP',fmtTel(s.rP));
+  document.querySelectorAll('#dlgEdit .tel2').forEach(telCheck);
+  $('#eDest').value=s.dest;set('eNb',s.nb);set('eKg',s.kg);set('ePrix',s.prix);set('eVal',s.val);set('eDesig',s.desig||'Colis');
+  $('#editSub').textContent='Bordereau n° '+s.code;$('#editErr').textContent='';$('#editOk').disabled=false;
+  if($('#dlgLabel').open)$('#dlgLabel').close();
+  $('#dlgEdit').showModal();
+}
+$('#editBtn').onclick=()=>openEdit(labelCode);
+$('#eKg').oninput=()=>{const k=parseFloat($('#eKg').value);if(k>0)$('#ePrix').value=String(Math.round(k*PRIX_KG*100)/100)};
+$('#editCancel').onclick=()=>{$('#dlgEdit').close();if(editCode)openLabel(editCode)};
+$('#editOk').onclick=async()=>{
+  const s=find(editCode);if(!s)return;const v=id=>$('#'+id).value.trim(),err=$('#editErr');err.textContent='';
+  const req=[['eSL','Nom de l\'expéditeur'],['eSF','Prénom de l\'expéditeur'],['eSP','Téléphone de l\'expéditeur'],['eRL','Nom du destinataire'],['eRF','Prénom du destinataire'],['eKg','Poids']];
+  for(const [id,lab] of req)if(!v(id)){err.textContent=lab+' : obligatoire.';$('#'+id).focus();return}
+  const nb=parseInt(v('eNb'),10);if(!(nb>=1&&nb<=50)){err.textContent='Nombre de colis : entre 1 et 50.';$('#eNb').focus();return}
+  const n={sL:v('eSL'),sF:v('eSF'),sP:v('eSP'),sC:v('eSC')||s.sC,rL:v('eRL'),rF:v('eRF'),rP:v('eRP'),dest:$('#eDest').value,nb,kg:v('eKg'),prix:v('ePrix'),val:v('eVal'),desig:v('eDesig')||'Colis'};
+  $('#editOk').disabled=true;
+  try{
+    if(ONLINE){
+      const {data,error}=await sb.rpc('modifier_envoi',{p_code:s.code,p:{exp_nom:n.sL,exp_prenom:n.sF,exp_tel:n.sP,exp_ville:n.sC,dest_nom:n.rL,dest_prenom:n.rF,dest_tel:n.rP,agence_arrivee:n.dest,nb_colis:n.nb,poids_kg:n.kg,prix_ttc:n.prix,valeur:n.val,designation:n.desig}});
+      if(error)throw new Error((/could not find the function|schema cache/i.test(error.message)?'La base ne trouve pas la fonction de modification (script non exécuté, ou Supabase pas encore rechargé). ':'Modification impossible. ')+'Détail : '+error.message+(error.code?' ['+error.code+']':''));
+      if(data!=='ok')throw new Error(data||'Modification refusée.');
+    }
+    Object.assign(s,n);save();
+    $('#dlgEdit').close();renderDep();renderReg();toast('Bordereau n° '+s.code+' modifié.');openLabel(s.code);
+  }catch(e){err.textContent=e.message;$('#editOk').disabled=false}
+};
+
+/* ================= Suppression d'un bordereau (gérant uniquement) ================= */
+const isAdmin=()=>ONLINE?!!(AGENT&&AGENT.role==='admin'):true;
+let delCode=null;
+function askDelete(code){
+  if(!isAdmin()){toast('Seul le gérant peut supprimer un bordereau.');return}
+  const s=find(code);if(!s)return;delCode=s.code;
+  $('#delInfo').innerHTML=`<b class="mono">N° ${esc(s.code)}</b><br>${esc(s.sF+' '+s.sL)} → ${esc(s.rF+' '+s.rL)} (${esc(s.dest)})<br>${s.nb} colis · ${esc(String(s.kg))} kg · ${STEPS[status(s)].short}`;
+  $('#delConfirm').value='';$('#delErr').textContent='';$('#delOk').disabled=true;
+  $('#delCodeHint').textContent=s.code;
+  $('#dlgDel').showModal();setTimeout(()=>$('#delConfirm').focus(),50);
+}
+$('#delConfirm').oninput=()=>{$('#delOk').disabled=normCode($('#delConfirm').value)!==normCode(delCode)};
+$('#delCancel').onclick=()=>$('#dlgDel').close();
+$('#delOk').onclick=async()=>{
+  const s=find(delCode);if(!s)return;
+  if(normCode($('#delConfirm').value)!==normCode(s.code)){$('#delErr').textContent='Le numéro tapé ne correspond pas.';return}
+  $('#delOk').disabled=true;$('#delErr').textContent='';
+  try{await deleteEnvoi(s);$('#dlgDel').close();renderDep();renderReg();toast('Bordereau n° '+s.code+' supprimé.')}
+  catch(e){$('#delErr').textContent=e.message;$('#delOk').disabled=false}
+};
+async function deleteEnvoi(s){
+  if(ONLINE){
+    const {data,error}=await sb.rpc('supprimer_envoi',{p_code:s.code});
+    if(error)throw new Error((/could not find the function|schema cache/i.test(error.message)?'La base ne trouve pas la fonction de suppression (script non exécuté, ou Supabase pas encore rechargé). ':'Suppression impossible. ')+'Détail : '+error.message+(error.code?' ['+error.code+']':''));
+    if(data!==true)throw new Error('Suppression refusée : seul le gérant peut supprimer un bordereau.');
+  }
+  DB=DB.filter(x=>x.code!==s.code);save();
+}
+
+/* ================= Agence de départ ================= */
+function renderDep(){
+  const q=$('#search').value.toLowerCase();
+  const list=DB.filter(s=>!q||[s.code,s.sF,s.sL,s.sP,s.rF,s.rL,s.rP,s.rC].join(' ').toLowerCase().includes(q));
+  const ready=DB.filter(s=>status(s)==='reg');
+  $('#shipBar').innerHTML=`<span><b>${ready.length}</b> bordereau${ready.length>1?'x':''} prêt${ready.length>1?'s':''} à partir (${ready.reduce((a,s)=>a+s.nb,0)} colis)</span><button class="btn small" id="shipBtn" ${ready.length?'':'disabled'}>Le camion part : marquer comme expédiés</button>`;
+  $('#shipBtn').onclick=async()=>{$('#shipBtn').disabled=true;try{for(const s of ready)await addEvent(s,'sent')}catch(e){}renderDep();toast(`${ready.length} colis marqués « En route vers ${AGENCES_ARRIVEE[0]} »`)};
+  $('#depList').innerHTML=list.length?list.map(s=>{const st=status(s);return `<div class="item"><div><div><span class="c">${s.code}</span> <span class="badge ${STEPS[st].cls}">${STEPS[st].short}</span></div><div class="s">${esc(s.sF+' '+s.sL)} → ${esc(s.rF+' '+s.rL)} (${esc(s.dest)}) · ${s.nb} colis · ${s.kg} kg · ${esc(s.desig||'Colis')}</div></div><div class="a"><button class="btn ghost small" data-label="${s.code}">Bordereau</button><button class="btn ghost small" data-view="${s.code}">Suivi</button>${isAdmin()?`<button class="btn ghost small btn-del" data-del="${s.code}" aria-label="Supprimer le bordereau ${s.code}">Supprimer</button>`:''}</div></div>`}).join('')
+   :`<div class="empty">Aucun colis trouvé. Modifiez la recherche ou enregistrez un nouveau colis.</div>`;
+}
+$('#search').oninput=renderDep;
+$('#depList').onclick=e=>{const l=e.target.closest('[data-label]'),v=e.target.closest('[data-view]'),d=e.target.closest('[data-del]');if(d){askDelete(d.dataset.del);return}if(l)openLabel(l.dataset.label);if(v){go('suivi');$('#trackInput').value=v.dataset.view;showTracking(v.dataset.view)}};
+$('#dest').innerHTML=AGENCES_ARRIVEE.map(a=>`<option>${a}</option>`).join('');
+let sigS=null;
+$('#condTxt').innerHTML=CONDITIONS.map(c=>'★ '+esc(c)).join('<br>');
+/* Prix calculé automatiquement : poids x tarif au kilo (modifiable à la main si besoin) */
+$('#prixHint').textContent='auto : '+PRIX_KG+' DH/kg';
+const calcPrix=()=>{const k=parseFloat($('#kg').value);$('#prix').value=(k>0)?String(Math.round(k*PRIX_KG*100)/100):''};
+$('#kg').oninput=calcPrix;
+$('#desig').onchange=()=>{$('#desigAutreWrap').hidden=$('#desig').value!=='Autre';if(!$('#desigAutreWrap').hidden)$('#desigAutre').focus()};
+$('#newBtn').onclick=async()=>{
+  $('#newForm').reset();sIdPhoto=null;sColisPhoto=null;
+  ['#sIdPrev','#sColisPrev'].forEach(p=>{$(p).className='idph';$(p).textContent='Aucune photo'});
+  $('#sPhotoMsg').textContent='';$('#sColisMsg').textContent='';$('#sPhoto').value='';$('#sColis').value='';
+  $('#desigAutreWrap').hidden=true;$('#sC').value='Casablanca';$('#newErr').textContent='';
+  document.querySelectorAll('#dlgNew .tel-hint').forEach(h=>h.textContent='');document.querySelectorAll('#dlgNew .tel2').forEach(i=>i.classList.remove('tel-bad'));
+  $('#newSub').textContent='Agence de départ : '+AGENCE_DEPART+' · '+new Date().toLocaleDateString('fr-FR');
+  $('#num').value='…';$('#dlgNew').showModal();sigS=makeSig($('#sigSend'),$('#sigSendClear'));
+  try{$('#num').value=await nextCode();if(ONLINE&&!NUM_AUTO_OK)$('#newErr').textContent='Numérotation automatique indisponible : vérifiez le numéro proposé avant de valider.'}catch(e){$('#num').value=localNextCode();$('#newErr').textContent='Numéro automatique indisponible : tapez le numéro.'}
+};
+$('#num').addEventListener('blur',()=>{const v=$('#num').value;if(v&&v!=='…')$('#num').value=normCode(v)});
+$('#newOk').onclick=e=>{const n=normCode($('#num').value),err=$('#newErr');err.textContent='';if(n&&n!=='…')$('#num').value=n;
+  if(!sIdPhoto){e.preventDefault();err.textContent="Photographiez la pièce d'identité de l'expéditeur.";return}
+  if(!n||n==='…'){e.preventDefault();err.textContent='Le numéro automatique n\'a pas pu être obtenu : tapez-le.';$('#num').focus();return}
+  if($('#desig').value==='Autre'&&!$('#desigAutre').value.trim()){e.preventDefault();err.textContent='Précisez la désignation (vous avez choisi « Autre »).';$('#desigAutre').focus();return}
+  if(find(n)){e.preventDefault();err.textContent=`Le bordereau n° ${n} existe déjà. Vérifiez le numéro.`}};
+$('#dlgNew').onclose=()=>{
+  if($('#dlgNew').returnValue!=='ok')return;
+  const v=id=>$('#'+id).value.trim();
+  const desig=$('#desig').value==='Autre'?($('#desigAutre').value.trim()||'Autre'):$('#desig').value;
+  const s={code:normCode(v('num')),cle:randKey(16),from:AGENT&&AGENT.role==='depart'?AGENT.agence:AGENCE_DEPART,dest:v('dest'),sL:v('sL'),sF:v('sF'),sP:v('sP'),sC:v('sC'),rL:v('rL'),rF:v('rF'),rP:v('rP'),rC:'',nb:Math.max(1,parseInt(v('nb'))||1),kg:v('kg'),prix:v('prix'),val:v('val'),desig,sig:sigS&&sigS.dirty()?sigS.data():null,sId:{type:$('#sIdType').value,num:'',photo:sIdPhoto},photoColis:sColisPhoto,arrived:[],created:new Date().toISOString(),events:[]};
+  toast('Enregistrement…');
+  createEnvoi(s).then(()=>{renderDep();renderReg();demoHint();openLabel(s.code,true)})
+    .catch(err=>{$('#newErr').textContent=err.message;$('#dlgNew').showModal()});
+};
+
+/* ----- Étiquette 100 x 150 mm (800 x 1200 points à 203 dpi) ----- */
+const LW=800,LH=1200;
+function qrCanvas(t){return new Promise(r=>{const d=document.createElement('div');new QRCode(d,{text:t,width:440,height:440,correctLevel:QRCode.CorrectLevel.M});setTimeout(()=>r(d.querySelector('canvas')),60)})}
+async function labelCanvas(s,i=1){
+  const c=document.createElement('canvas');c.width=LW;c.height=LH;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,LW,LH);x.fillStyle='#000';x.fillRect(0,0,LW,110);
+  x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText(SOCIETE.nom.toUpperCase(),36,50);
+  x.font='bold 28px sans-serif';x.fillText((s.from+' → '+s.dest).toUpperCase(),36,94);
+  x.fillStyle='#000';x.font='bold 76px monospace';x.textAlign='left';x.fillText('N° '+s.code,36,200);
+  x.textAlign='right';x.font='bold 64px sans-serif';x.fillText(i+'/'+s.nb,LW-36,200);x.textAlign='center';
+  if(window.QRCode){const q=await qrCanvas(trackLink(s)+'/'+i);x.imageSmoothingEnabled=false;x.drawImage(q,180,240,440,440)}
+  x.font='26px sans-serif';x.fillText('Agence : scannez à l\'arrivée',LW/2,715);x.textAlign='left';
+  x.fillRect(36,745,LW-72,4);
+  const blk=(y,t,name,l2)=>{x.font='bold 26px sans-serif';x.fillText(t,36,y);x.font='bold 46px sans-serif';x.fillText(name.slice(0,26),36,y+52);x.font='32px sans-serif';x.fillText(l2.slice(0,42),36,y+96)};
+  blk(800,'DESTINATAIRE',s.rF+' '+s.rL,s.dest+(s.rP?' · '+s.rP:''));
+  x.fillRect(36,945,LW-72,2);
+  blk(990,'EXPÉDITEUR',s.sF+' '+s.sL,s.sC+' · '+s.sP);
+  x.font='bold 30px sans-serif';x.fillText('Agence d\'arrivée : '+s.dest,36,1160);x.textAlign='right';x.fillText('Colis '+i+' sur '+s.nb+' · '+s.kg+' kg',LW-36,1160);x.textAlign='left';
+  return c;
+}
+function toTSPL(c){
+  const d=c.getContext('2d').getImageData(0,0,LW,LH).data,wb=LW/8,bmp=new Uint8Array(wb*LH);
+  for(let y=0;y<LH;y++)for(let b=0;b<wb;b++){let v=0;for(let k=0;k<8;k++){const i=(y*LW+b*8+k)*4;v=(v<<1)|((d[i]*.3+d[i+1]*.59+d[i+2]*.11)>127?1:0)}bmp[y*wb+b]=v}
+  const e=new TextEncoder(),h=e.encode(`SIZE 100 mm,150 mm\r\nGAP 2 mm,0 mm\r\nDIRECTION 1\r\nCLS\r\nBITMAP 0,0,${wb},${LH},0,`),t=e.encode(`\r\nPRINT 1,1\r\n`);
+  const o=new Uint8Array(h.length+bmp.length+t.length);o.set(h);o.set(bmp,h.length);o.set(t,h.length+bmp.length);return o;
+}
+const BLE=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ae30-0000-1000-8000-00805f9b34fb'];
+let printer=null;
+function setP(n){const dot=$('#pDot'),txt=$('#pTxt'),btn=$('#pConnect');if(!dot||!txt||!btn)return;dot.classList.toggle('on',!!n);txt.textContent=n?'Imprimante connectée : '+n:'Imprimante Bluetooth non connectée';btn.textContent=n?'Changer':'Connecter l\'imprimante'}
+const UAINFO=()=>{const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  return{ios,android:/Android/.test(ua),chrome:/Chrome\//.test(ua)&&!/Edg\//.test(ua)}}
+function btReport(){
+  const b=UAINFO(),l=[];
+  l.push('Page sécurisée (HTTPS) : '+(window.isSecureContext?'oui':'non — obligatoire pour le Bluetooth'));
+  l.push('Appareil : '+(b.android?'Android':b.ios?'iPhone / iPad':/Windows|Macintosh|Linux/.test(navigator.userAgent)?'ordinateur':'inconnu'));
+  l.push('Navigateur : '+(b.chrome?'Chrome':/Safari\//.test(navigator.userAgent)?'Safari':'autre')+(/Firefox\//.test(navigator.userAgent)?' (Firefox ne gère pas le Bluetooth)':''));
+  l.push('Bluetooth géré par le navigateur : '+(navigator.bluetooth?'oui':'NON'));
+  return l;
+}
+async function btDiag(){
+  const l=btReport(),b=UAINFO();
+  if(navigator.bluetooth&&navigator.bluetooth.getAvailability){try{l.push('Bluetooth de l\'appareil activé : '+((await navigator.bluetooth.getAvailability())?'oui':'non — allumez le Bluetooth du téléphone'))}catch(e){}}
+  if(navigator.bluetooth&&navigator.bluetooth.getDevices){try{const d=await navigator.bluetooth.getDevices();l.push('Imprimantes déjà autorisées : '+(d.length?d.map(x=>x.name||'(sans nom)').join(', '):'aucune'))}catch(e){}}
+  if(b.ios)l.push('⚠️ Sur iPhone ou iPad, aucun site web ne peut imprimer en Bluetooth. Utilisez « Envoyer à l\'app de l\'imprimante ».');
+  else if(!b.android)l.push('⚠️ L\'impression Bluetooth directe fonctionne surtout sur Chrome pour Android.');
+  else if(!navigator.bluetooth)l.push('⚠️ Ouvrez la page dans Chrome (pas dans un navigateur intégré à une autre application).');
+  else l.push('➜ Si votre imprimante n\'apparaît pas dans la liste de Chrome, elle utilise le Bluetooth « classique », que les sites web ne peuvent pas gérer : utilisez « Envoyer à l\'app de l\'imprimante ».');
+  return l;
+}
+function pHelpTxt(){
+  const b=UAINFO();
+  return b.ios?'Impression : sur iPhone, passez par l\'application de votre imprimante (bouton ci-dessus).'
+    :'Le plus fiable : « Envoyer l\'étiquette à l\'application Canon », puis imprimez depuis Canon PRINT.';
+}
+async function connectPrinter(){
+  const b=UAINFO();
+  if(b.ios)throw new Error('Sur iPhone ou iPad, un site web ne peut pas imprimer en Bluetooth. Utilisez « Envoyer à l\'app de l\'imprimante » : l\'étiquette sera préparée puis envoyée à l\'application de votre imprimante.');
+  if(!window.isSecureContext)throw new Error('La page doit être ouverte en HTTPS pour utiliser le Bluetooth.');
+  if(!navigator.bluetooth)throw new Error('Ce navigateur ne gère pas le Bluetooth. Ouvrez la page dans Chrome sur Android, ou utilisez « Envoyer à l\'app de l\'imprimante ».');
+  const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE});
+  const g=await dev.gatt.connect();
+  for(const u of BLE){try{const sv=await g.getPrimaryService(u);for(const ch of await sv.getCharacteristics())if(ch.properties.write||ch.properties.writeWithoutResponse){printer={dev,ch};dev.addEventListener('gattserverdisconnected',()=>{printer=null;setP(null)});setP(dev.name||'imprimante');return}}catch(e){}}
+  try{dev.gatt.disconnect()}catch(e){}
+  throw new Error('Imprimante trouvée mais non compatible avec l\'impression depuis un site web. Utilisez « Envoyer à l\'app de l\'imprimante ».');
+}
+async function sendBytes(b,prog){const ch=printer.ch,n=180;for(let i=0;i<b.length;i+=n){const p=b.slice(i,i+n);if(ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(p);else await ch.writeValue(p);if(i%(n*40)===0){prog(Math.round(i/b.length*100));await new Promise(r=>setTimeout(r,8))}}}
+const pConnectEl=$('#pConnect');
+if(pConnectEl)pConnectEl.onclick=async()=>{
+  try{await connectPrinter();toast('Imprimante connectée')}
+  catch(e){
+    if(e.name==='NotFoundError')toast('Aucune imprimante choisie. Si la liste était vide, votre imprimante est en Bluetooth « classique » : utilisez « Envoyer à l\'app de l\'imprimante ».');
+    else if(e.name==='SecurityError')toast('Bluetooth bloqué par le navigateur. Autorisez le Bluetooth pour ce site.');
+    else if(e.name==='NetworkError')toast('Connexion interrompue. Rallumez l\'imprimante et réessayez.');
+    else toast(e.message)
+  }
+};
+const pDiagEl=$('#pDiag');
+if(pDiagEl)pDiagEl.onclick=async()=>{
+  const out=$('#pDiagOut');if(!out)return;out.hidden=false;out.innerHTML='Analyse en cours…';
+  const l=await btDiag();out.innerHTML=l.map(t=>'• '+esc(t)).join('<br>');
+};
+/* ----- Bordereau numérique (remplace le bordereau papier rose) ----- */
+async function bordereauCanvas(s){
+  const W=1000,H=1300,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#0E2A47';x.fillRect(0,0,W,150);
+  x.fillStyle='#fff';x.font='bold 50px sans-serif';x.fillText(SOCIETE.nom,40,70);
+  x.font='22px sans-serif';x.fillText(SOCIETE.adresse,40,108);x.fillText('Tél : '+SOCIETE.tel,40,136);
+  x.fillStyle='#C2412D';x.font='bold 44px monospace';x.textAlign='right';x.fillText('N° '+s.code,W-40,240);
+  x.fillStyle='#0E2A47';x.font='26px sans-serif';x.fillText('Date : '+new Date(s.created).toLocaleDateString('fr-FR'),W-40,280);x.textAlign='left';
+  x.font='bold 40px sans-serif';x.fillText('BORDEREAU D\'EXPÉDITION',40,240);
+  x.font='24px sans-serif';x.fillStyle='#5B6B7A';x.fillText(s.from+' → '+s.dest,40,280);
+  const box=(y,t,name,l1,l2)=>{x.strokeStyle='#0E2A47';x.lineWidth=2;x.strokeRect(40,y,W-80,150);x.fillStyle='#0E2A47';x.font='bold 22px sans-serif';x.fillText(t,60,y+38);x.font='bold 38px sans-serif';x.fillText(name,60,y+86);x.font='26px sans-serif';x.fillText(l1,60,y+126);if(l2){x.textAlign='right';x.fillText(l2,W-60,y+126);x.textAlign='left'}};
+  box(320,'EXPÉDITEUR',(s.sF+' '+s.sL).toUpperCase(),'Ville : '+s.sC,'Tél : '+s.sP);
+  box(490,'DESTINATAIRE',(s.rF+' '+s.rL).toUpperCase(),'Agence : '+s.dest,s.rP?'Tél : '+s.rP:'');
+  const cols=[['Nbr. COLIS',s.nb],['DÉSIGNATION',s.desig||'Colis'],['VALEUR',s.val?s.val+' DH':'—'],['Nbr. Kg',s.kg+' kg'],['Prix TTC',s.prix?s.prix+' DH':'—']];
+  const cw=(W-80)/5,ty=680;
+  cols.forEach((col,i)=>{const cx=40+i*cw;x.fillStyle='#E6EBF0';x.fillRect(cx,ty,cw,56);x.strokeRect(cx,ty,cw,56);x.strokeRect(cx,ty+56,cw,90);x.fillStyle='#0E2A47';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText(col[0],cx+cw/2,ty+36);x.font='bold 30px sans-serif';x.fillText(String(col[1]).slice(0,12),cx+cw/2,ty+114);x.textAlign='left'});
+  x.strokeRect(40,870,420,200);x.font='bold 22px sans-serif';x.fillText('SIGNATURE DE L\'EXPÉDITEUR',60,905);
+  if(s.sig){await new Promise(r=>{const im=new Image();im.onload=()=>{const sc=Math.min(380/im.width,150/im.height);x.drawImage(im,60,915,im.width*sc,im.height*sc);r()};im.onerror=r;im.src=s.sig})}
+  if(window.QRCode){const q=await qrCanvas(trackLink(s));x.imageSmoothingEnabled=false;x.drawImage(q,W-240,870,200,200);x.font='20px sans-serif';x.textAlign='right';x.fillText('Suivre l\'envoi',W-40,1100);x.textAlign='left'}
+  x.font='20px sans-serif';x.fillStyle='#0E2A47';let yy=1150;CONDITIONS.forEach(t=>{x.fillText('★ '+t,40,yy);yy+=32});
+  x.fillStyle='#5B6B7A';x.font='18px sans-serif';x.fillText('Bordereau numérique · scannez le code QR pour suivre votre envoi',40,H-30);
+  return c;
+}
+let labelCode=null;
+async function openLabel(c,fresh){
+  labelCode=c;const s=find(c);
+  $('#labelSub').textContent=(fresh?'Bordereau enregistré. ':'')+'N° '+s.code+' · '+s.nb+' colis · '+s.kg+' kg → '+s.rF+' '+s.rL+' (agence de '+s.dest+')';
+  $('#pStatus').textContent='';$('#labelPrev').innerHTML='';$('#borPrev').innerHTML='';
+  $('#labelWa').href=waSender(s,msgReg(s));
+  const wt=$('#waSenderTop');wt.href=waSender(s,msgReg(s));wt.innerHTML='💬 Envoyer le message WhatsApp à '+esc(s.sF)+'<small>'+esc(s.sP)+'</small>';
+  wt.classList.toggle('wa-fresh',!!fresh);
+  $('#editBtn').hidden=!canEdit(s);
+  showTab('B');$('#dlgLabel').showModal();
+  const b=$('#labelShare');if(b)b.textContent='Imprimer le bordereau';
+  $('#borPrev').appendChild(await bordereauCanvas(s));
+  $('#labelPrev').appendChild(await labelCanvas(s,1));
+}
+$('#labelClose').onclick=()=>$('#dlgLabel').close();
+function showTab(t){$('#tB').setAttribute('aria-pressed',t==='B');$('#tL').setAttribute('aria-pressed',t==='L');$('#borPrev').hidden=t!=='B';$('#labelPrev').hidden=t!=='L';const b=$('#labelShare');if(b)b.textContent=t==='B'?'Imprimer le bordereau':'Imprimer les étiquettes'}
+$('#tB').onclick=()=>showTab('B');$('#tL').onclick=()=>showTab('L');
+$('#borShare').onclick=async()=>{const s=find(labelCode),c=await bordereauCanvas(s);c.toBlob(async b=>{const f=new File([b],'bordereau-'+s.code+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:msgReg(s)})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bordereau-'+s.code+'.png';a.click();window.open(waSender(s,msgReg(s)),'_blank');$('#pStatus').textContent='Image du bordereau téléchargée : joignez-la dans la conversation WhatsApp qui vient de s\'ouvrir.'}},'image/png')};
+$('#printBorA4').onclick=async()=>{const s=find(labelCode),st=$('#pStatus');
+  st.textContent='Préparation du bordereau…';
+  try{const c=await bordereauCanvas(s);const b=await new Promise(r=>c.toBlob(r,'image/png'));const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`bordereau-${s.code}.png`;a.click();st.textContent=`Bordereau enregistré dans vos fichiers : bordereau-${s.code}.png`}
+  catch(e){st.textContent='Téléchargement impossible : '+e.message}};
+$('#printHelpBtn').onclick=()=>{const b=$('#printHelpBox');b.hidden=!b.hidden;
+  if(!b.hidden)b.innerHTML=['★ Appuyez sur « Imprimer ».','★ Dans la liste de partage, choisissez Canon PRINT.','★ Dans Canon PRINT, lancez l\'impression.','★ Si Canon PRINT n\'apparaît pas, l\'étiquette est enregistrée dans vos fichiers : ouvrez-la puis partagez-la avec Canon PRINT.'].join('<br>')};
+$('#labelShare').onclick=async()=>{
+  const s=find(labelCode),st=$('#pStatus'),bordereauActif=$('#tB').getAttribute('aria-pressed')==='true';
+  st.textContent=bordereauActif?'Préparation du bordereau…':'Préparation des étiquettes…';
+  try{
+    if(bordereauActif){
+      const c=await bordereauCanvas(s);
+      const b=await new Promise(r=>c.toBlob(r,'image/png'));
+      const f=new File([b],`bordereau-${s.code}.png`,{type:'image/png'});
+      if(navigator.share){
+        try{await navigator.share({files:[f],title:'Bordereau '+s.code});st.textContent='Choisissez Canon PRINT dans la liste, puis imprimez le bordereau.';return}
+        catch(e){if(e.name==='AbortError'){st.textContent='Envoi annulé.';return}}
+      }
+      const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+      st.textContent=`Le téléphone n'a pas ouvert la fenêtre de partage. Le bordereau a été enregistré dans vos fichiers (${f.name}). Ouvrez-le puis partagez-le avec Canon PRINT.`;
+      return;
+    }
+    const files=[];
+    for(let i=1;i<=s.nb;i++){
+      const c=await labelCanvas(s,i);
+      const b=await new Promise(r=>c.toBlob(r,'image/png'));
+      files.push(new File([b],`etiquette-${s.code}-${i}.png`,{type:'image/png'}));
+    }
+    if(navigator.share){
+      const shareFiles=(navigator.canShare&&navigator.canShare({files}))?files:[files[0]];
+      try{await navigator.share({files:shareFiles,title:'Étiquettes '+s.code});
+        st.textContent=shareFiles.length===files.length
+          ?'Choisissez Canon PRINT dans la liste, puis imprimez les étiquettes.'
+          :'La fenêtre de partage a été ouverte. Choisissez Canon PRINT puis imprimez la première étiquette. Répétez pour les autres cartons si besoin.';return}
+      catch(e){if(e.name==='AbortError'){st.textContent='Envoi annulé.';return}}
+    }
+    for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await new Promise(r=>setTimeout(r,400))}
+    st.textContent=`Le téléphone n'a pas ouvert la fenêtre de partage. L'étiquette a été enregistrée dans vos fichiers (${files[0].name}). Ouvrez-la puis partagez-la avec Canon PRINT.`;
+  }catch(e){st.textContent='Préparation impossible : '+e.message}
+};
+
+
+/* ================= Agence d'arrivée ================= */
+let cam=null;
+function stopCam(){if(cam){const c=cam;cam=null;c.stop().catch(()=>{}).finally(()=>{try{c.clear()}catch(e){}})}$('#camBtn').textContent='Scanner un colis'}
+const parseScan=t=>{const m=String(t).match(/#suivi\/([^\/?#\s]+)(?:\/([^\/?#\s]*))?(?:\/(\d+))?/);return m?{c:decodeURIComponent(m[1]).toUpperCase(),p:m[3]?+m[3]:null}:{c:String(t).trim().toUpperCase(),p:null}};
+$('#camBtn').onclick=()=>{
+  $('#camErr').textContent='';if(cam){stopCam();return}
+  if(!window.Html5Qrcode){$('#camErr').textContent='Le scanner n\'a pas pu se charger. Vérifiez la connexion, ou saisissez le numéro.';return}
+  cam=new Html5Qrcode('reader');$('#camBtn').textContent='Arrêter la caméra';
+  cam.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},t=>{stopCam();const r=parseScan(t);scanArrival(r.c,r.p)},()=>{})
+   .catch(()=>{cam=null;$('#camBtn').textContent='Scanner un colis';$('#camErr').textContent='Caméra inaccessible. Autorisez l\'accès à la caméra, ou saisissez le numéro.'});
+};
+$('#manualForm').onsubmit=e=>{e.preventDefault();const v=$('#manualInput').value.trim();if(v){const r=parseScan(v);scanArrival(r.c,r.p);$('#manualInput').value=''}};
+async function scanArrival(c,piece){
+  const R=$('#arrRes');let s=find(c);if(!s&&ONLINE)s=await fetchOne(c);
+  if(!s){R.innerHTML=`<div class="panel"><p class="err">Aucun bordereau ne porte le numéro « ${esc(c)} ».</p></div>`;return}
+  s.arrived=s.arrived||[];
+  if(piece&&!s.arrived.includes(piece)&&piece<=s.nb){s.arrived.push(piece);await saveArrived(s)}
+  const st=status(s);
+  if(st!=='arr'&&st!=='done'&&s.arrived.length<s.nb){
+    const box=[...Array(s.nb)].map((_,i)=>`<span class="${s.arrived.includes(i+1)?'ok':''}">${i+1}</span>`).join('');
+    R.innerHTML=`<div class="panel"><div><span class="mono" style="font-size:1.1rem">N° ${s.code}</span> <span class="badge b-sent">${s.arrived.length}/${s.nb} reçus</span></div><div class="hint">${esc(s.sF+' '+s.sL)} → ${esc(s.rF+' '+s.rL)}</div>
+      <div class="okbox" style="background:#FBEFD5"><b>${piece?'Colis '+piece+'/'+s.nb+' enregistré':'Bordereau trouvé'}</b>Scannez les autres cartons de ce bordereau. Le WhatsApp sera proposé quand tout sera arrivé.</div>
+      <div class="pieces">${box}</div>
+      <div class="stack"><button class="btn sea block" onclick="document.getElementById('camBtn').click()">Scanner le carton suivant</button>
+      <button class="btn ghost" id="allIn">Tous les cartons sont arrivés</button></div></div>`;
+    $('#allIn').onclick=async()=>{s.arrived=[...Array(s.nb)].map((_,i)=>i+1);await saveArrived(s);scanArrival(s.code)};return}
+  let head;
+  if(st==='done'){R.innerHTML=`<div class="panel"><span class="c mono">${s.code}</span> <span class="badge b-done">Remis</span><p style="margin-top:8px">Ce colis a déjà été remis au destinataire.</p></div>`;return}
+  if(st==='arr')head=`<div class="okbox" style="background:#FBEFD5"><b>Déjà scanné à l'arrivée</b>Arrivée enregistrée le ${fmt(s.events[s.events.length-1].at)}.</div>`;
+  else{try{if(st==='reg')await addEvent(s,'sent');await addEvent(s,'arr')}catch(e){return}head=`<div class="okbox"><b>Arrivée enregistrée à ${esc(s.dest)}</b>Le suivi est à jour. Prévenez l'expéditeur :</div>`;renderWait()}
+  R.innerHTML=`<div class="panel"><div><span class="mono" style="font-size:1.1rem">N° ${s.code}</span> <span class="badge b-arr">${s.nb}/${s.nb} arrivés</span></div><div class="hint">${esc(s.sF+' '+s.sL)} → ${esc(s.rF+' '+s.rL)} · ${esc(s.desig||'Colis')} · ${s.kg} kg</div>${head}
+   <div class="stack">${s.photoColis?`<button class="btn ghost" id="seeColis">Voir la photo du colis déposé</button>`:''}<a class="btn wa block" target="_blank" rel="noopener" href="${waSender(s,msgArr(s))}">Envoyer le WhatsApp à ${esc(s.sF)} (expéditeur)</a>
+   ${s.rP?`<a class="btn ghost" target="_blank" rel="noopener" href="${waRecipient(s)}">Prévenir aussi ${esc(s.rF)} (destinataire)</a>`:''}
+   <button class="btn ghost" onclick="document.getElementById('camBtn').click()">Scanner le bordereau suivant</button></div></div>`;
+  if($('#seeColis'))$('#seeColis').onclick=async()=>{const u=await colisUrl(s);if(!u)return toast('Photo indisponible');
+    const d=document.createElement('div');d.innerHTML=`<img src="${u}" alt="Photo du colis" style="width:100%;border-radius:10px;margin-top:10px">`;$('#seeColis').replaceWith(d)};
+}
+function renderWait(){
+  const w=DB.filter(s=>status(s)==='arr');
+  $('#waitList').innerHTML=w.length?w.map(s=>`<div class="item"><div><span class="c">${s.code}</span><div class="s">Pour ${esc(s.rF+' '+s.rL)} · ${s.nb} colis · arrivé le ${fmt(s.events[s.events.length-1].at)}</div></div><div class="a"><button class="btn small" data-give="${s.code}">Remettre</button></div></div>`).join('')
+   :`<div class="empty">Aucun colis en attente à l'agence.</div>`;
+}
+let giveCode=null,sigDirty=false;
+$('#waitList').onclick=e=>{const b=e.target.closest('[data-give]');if(!b)return;giveCode=b.dataset.give;const s=find(giveCode);$('#giveSub').textContent=s.code+' · pour '+s.rF+' '+s.rL;$('#gName').value=s.rF+' '+s.rL;$('#gNum').value='';$('#gRel').selectedIndex=0;$('#gType').selectedIndex=0;$('#gSeen').checked=false;$('#giveErr').textContent='';$('#dlgGive').showModal();initSig()};
+function makeSig(c,clr){const r=window.devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;const x=c.getContext('2d');x.scale(r,r);x.lineWidth=2.5;x.lineCap='round';x.strokeStyle='#0E2A47';let dirty=false,d=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...p(e))};c.onpointermove=e=>{if(d){x.lineTo(...p(e));x.stroke();dirty=true}};c.onpointerup=()=>d=false;clr.onclick=()=>{x.clearRect(0,0,c.width,c.height);dirty=false};return{dirty:()=>dirty,data:()=>c.toDataURL('image/png')}}
+let sIdPhoto=null,sColisPhoto=null;
+/* Lecture d'une photo : réduction, filigrane optionnel, messages d'erreur clairs. */
+/* Dessine la source (image ou flux vidéo) sur un canvas, réduit et filigrane optionnel. */
+function drawPhoto(src,max,wm){
+  const iw=src.naturalWidth||src.videoWidth||src.width, ih=src.naturalHeight||src.videoHeight||src.height;
+  if(!iw||!ih)throw new Error('image vide');
+  const sc=Math.min(1,max/Math.max(iw,ih)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(iw*sc));c.height=Math.max(1,Math.round(ih*sc));
+  const x=c.getContext('2d');x.drawImage(src,0,0,c.width,c.height);
+  if(wm){const txt=`${SOCIETE.nom} · dépôt colis · ${new Date().toLocaleDateString('fr-FR')}`;
+    x.save();x.translate(c.width/2,c.height/2);x.rotate(-Math.atan2(c.height,c.width));x.font=`${Math.round(c.width/38)}px sans-serif`;x.textAlign='center';x.fillStyle='rgba(194,65,45,.26)';
+    for(let k=-1;k<=1;k++)x.fillText(txt,0,k*c.width/8);x.restore()}
+  return c.toDataURL('image/jpeg',.7);
+}
+function readPhoto(f,max,wm){
+  return new Promise((res,rej)=>{
+    if(!f)return rej(new Error('Aucune image choisie.'));
+    if(f.type&&!/^image\//.test(f.type))return rej(new Error("Ce fichier n'est pas une image. Choisissez une photo (JPG ou PNG)."));
+    const im=new Image(),u=URL.createObjectURL(f);
+    const fin=(ok,err)=>{URL.revokeObjectURL(u);ok?res(ok):rej(err)};
+    im.onerror=()=>fin(null,new Error("Photo illisible par le navigateur. Sur iPhone : Réglages, Appareil photo, Formats, « Le plus compatible ». Sinon utilisez « Choisir une image »."));
+    im.onload=()=>{try{fin(drawPhoto(im,max,wm))}catch(e){fin(null,new Error('Photo non traitée : '+e.message))}};
+    im.src=u});
+}
+function pickFile(t){const el=t==='id'?$('#sPhoto'):$('#sColis');el.removeAttribute('capture');el.value='';el.click()}
+function msgOf(t){return t==='id'?$('#sPhotoMsg'):$('#sColisMsg')}
+function photoErr(t,m){msgOf(t).textContent=m}
+function setPhoto(t,d){
+  if(t==='id'){sIdPhoto=d;$('#sIdPrev').className='';$('#sIdPrev').innerHTML=`<img src="${d}" alt="Pièce d'identité de l'expéditeur">`;msgOf(t).textContent='Photo enregistrée. Vérifiez que le nom et la photo sont lisibles.'}
+  else{sColisPhoto=d;$('#sColisPrev').className='';$('#sColisPrev').innerHTML=`<img src="${d}" alt="Photo du colis">`;msgOf(t).textContent='Photo du colis enregistrée.'}
+}
+/* Choix d'une image existante (galerie, fichiers, appareil photo du téléphone) */
+['#sPhoto','#sColis'].forEach((sel,i)=>{
+  $(sel).onchange=e=>{
+    const t=i?'colis':'id',f=e.target.files&&e.target.files[0];
+    if(!f){photoErr(t,"Le téléphone n'a transmis aucune photo. Utilisez « Prendre la photo » : la caméra s'ouvre dans l'application.");return}
+    msgOf(t).textContent='Traitement de la photo…';
+    readPhoto(f,t==='id'?900:1000,t==='id').then(d=>setPhoto(t,d)).catch(err=>photoErr(t,err.message));
+  };
+});
+/* Caméra intégrée : la photo est prise dans la page, sans quitter l'application */
+let camStream=null,camTarget=null;
+async function openCam(t){
+  camTarget=t;const id=t==='id';
+  $('#camTitle').textContent=id?"Photo de la pièce d'identité":'Photo du colis';
+  $('#camSub').textContent=id?'Cadrez la pièce : le nom et la photo doivent être lisibles.':"Cadrez le colis, on doit reconnaître sa forme et sa couleur.";
+  $('#camMsg').textContent='';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){photoErr(t,"Ce navigateur ne donne pas accès à la caméra. Ouverture de l'appareil photo du téléphone…");pickFile(t);return}
+  if(!$('#dlgCam').open)$('#dlgCam').showModal();
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1600},height:{ideal:1200}},audio:false});
+    $('#camVideo').srcObject=camStream;$('#camMsg').textContent='Cadrez, puis appuyez sur Capturer.';
+  }catch(e){
+    $('#camMsg').textContent=e&&e.name==='NotAllowedError'
+      ?"Autorisation caméra refusée. Autorisez la caméra pour ce site, ou utilisez « Appareil photo du téléphone »."
+      :"Caméra indisponible. Utilisez « Appareil photo du téléphone ».";
+  }
+}
+function closeCam(){if(camStream){camStream.getTracks().forEach(x=>x.stop());camStream=null}const v=$('#camVideo');if(v)v.srcObject=null;if($('#dlgCam').open)$('#dlgCam').close()}
+$('#camCancel').onclick=closeCam;
+$('#camFile').onclick=()=>{const t=camTarget;closeCam();const el=t==='id'?$('#sPhoto'):$('#sColis');el.setAttribute('capture','environment');el.value='';el.click()};
+$('#camShot').onclick=()=>{
+  const v=$('#camVideo');if(!v.videoWidth){$('#camMsg').textContent='La caméra démarre : patientez une seconde et réessayez.';return}
+  const t=camTarget,id=t==='id';
+  try{const d=drawPhoto(v,id?900:1000,id);closeCam();setPhoto(t,d)}
+  catch(e){closeCam();photoErr(t,'Photo non traitée : '+e.message)}
+};
+$('#sPhotoBtn').onclick=()=>openCam('id');
+$('#sColisBtn').onclick=()=>openCam('colis');
+$('#sFileBtn').onclick=()=>pickFile('id');
+$('#sColisFileBtn').onclick=()=>pickFile('colis');
+$('#giveOk').onclick=e=>{const err=$('#giveErr');err.textContent='';if(!$('#gNum').value.trim()){e.preventDefault();err.textContent='Saisissez le numéro de la pièce d\'identité.';return}if(!$('#gSeen').checked){e.preventDefault();err.textContent='Cochez la case après avoir vérifié la pièce d\'identité.';return}};
+function renderReg(){
+  const q=$('#regSearch').value.toLowerCase().trim();
+  const rows=DB.filter(s=>{const d=s.events.find(e=>e.step==='done'),p=d&&d.proof||{};return !q||[s.code,s.sF,s.sL,s.sP,s.sId&&s.sId.num,s.rF,s.rL,s.rP,p.name,p.idNum].join(' ').toLowerCase().includes(q)});
+  $('#regList').innerHTML=rows.length?rows.map(s=>{const id=s.sId||{},d=s.events.find(e=>e.step==='done');return `<div class="item reg-row">${id.photo&&!ONLINE?`<img src="${id.photo}" alt="Pièce de l'expéditeur" data-id="${s.code}">`:`<div class="idph" style="width:92px;height:60px;font-size:.7rem">${id.photo?'Photo enregistrée':'Pas de photo'}</div>`}
+    <div><div><b>${esc(s.sF+' '+s.sL)}</b> <span class="hint">${esc(id.type||'')}</span></div>
+    <div class="s">N° ${s.code} · déposé le ${fmt(s.created)} · ${esc(s.sP)}</div>
+    <div class="s">Pour ${esc(s.rF+' '+s.rL)} · agence de ${esc(s.dest)}${d&&d.proof?` · remis à ${esc(d.proof.name)}`:` · ${STEPS[status(s)].short.toLowerCase()}`}</div></div>
+    <div class="a"><button class="btn ghost small" data-id="${s.code}">Voir</button></div></div>`}).join(''):`<div class="empty">${q?'Aucun expéditeur ne correspond à cette recherche.':'Aucun envoi enregistré.'}</div>`;
+}
+$('#regSearch').oninput=renderReg;
+$('#regList').onclick=async e=>{const b=e.target.closest('[data-id]');if(!b)return;const s=find(b.dataset.id),id=s.sId||{},d=s.events.find(x=>x.step==='done'),p=d&&d.proof,url=await photoUrl(s),cu=await colisUrl(s);
+  $('#idTitle').textContent='Expéditeur : '+s.sF+' '+s.sL;$('#idSub').textContent=`${id.type||'Pièce'} · bordereau ${s.code} · déposé le ${fmt(s.created)}`;
+  $('#idBody').innerHTML=`${url?`<img src="${url}" alt="Pièce d'identité de l'expéditeur">`:`<div class="idph" style="width:100%">${id.photo?'Photo inaccessible avec ce compte':'Pas de photo enregistrée'}</div>`}<dl class="kv" style="margin-top:14px"><dt>Téléphone</dt><dd>${esc(s.sP)}</dd><dt>Ville</dt><dd>${esc(s.sC)}</dd><dt>Envoi</dt><dd>${s.nb} colis · ${s.kg} kg · ${esc(s.desig||'')}${s.val?' · valeur '+esc(s.val)+' DH':''}</dd><dt>Destinataire</dt><dd>${esc(s.rF+' '+s.rL)}<br><span class="hint">${esc(s.rP)} · agence de ${esc(s.dest)}</span></dd>${p?`<dt>Remis à</dt><dd>${esc(p.name)}<br><span class="hint">${esc(p.idType)} ${esc(p.idNum)} (vérifiée) · ${fmt(d.at)}</span></dd>`:''}</dl>${s.sig?`<p class="hint" style="margin-top:12px">Signature de l'expéditeur</p><img src="${s.sig}" alt="Signature" style="max-width:240px;background:#fff">`:''}${cu?`<p class="hint" style="margin-top:12px">Photo du colis</p><img src="${cu}" alt="Photo du colis" style="max-width:100%;border-radius:8px">`:''}`;
+  $('#dlgId').showModal()};
+function initSig(){const c=$('#sigPad'),r=window.devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;const x=c.getContext('2d');x.scale(r,r);x.lineWidth=2.5;x.lineCap='round';x.strokeStyle='#0E2A47';sigDirty=false;let d=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...p(e))};c.onpointermove=e=>{if(d){x.lineTo(...p(e));x.stroke();sigDirty=true}};c.onpointerup=()=>d=false;$('#sigClear').onclick=()=>{x.clearRect(0,0,c.width,c.height);sigDirty=false}}
+$('#dlgGive').onclose=()=>{if($('#dlgGive').returnValue!=='ok')return;const s=find(giveCode),nm=$('#gName').value.trim();addEvent(s,'done',{name:nm,idType:$('#gType').value,idNum:$('#gNum').value.trim().toUpperCase(),rel:$('#gRel').value,seen:true,sig:sigDirty?$('#sigPad').toDataURL('image/png'):null}).then(()=>{renderWait();$('#arrRes').innerHTML='';toast('Colis remis à '+nm)}).catch(()=>{})};
+
+/* ================= Démarrage ================= */
+/* ================= Connexion des agents ================= */
+function showWho(){$('#who').innerHTML=AGENT?`${esc(AGENT.nom)} · ${esc(AGENT.agence)} <button id="logout">Déconnexion</button>`:'';const b=$('#logout');if(b)b.onclick=logout}
+async function afterLogin(){
+  const {data:{user}}=await sb.auth.getUser();if(!user)return false;
+  const {data}=await sb.from('agents').select('nom,agence,role').eq('user_id',user.id).maybeSingle();
+  if(!data){await sb.auth.signOut();$('#lErr').textContent='Ce compte n\'est pas encore autorisé. Demandez au gérant de l\'ajouter comme agent.';return false}
+  AGENT=data;showWho();await loadAll();return true;
+}
+async function logout(){await sb.auth.signOut();AGENT=null;DB=[];showWho();$('#result').innerHTML='';go('suivi');toast('Vous êtes déconnecté.')}
+/* ================= Mot de passe oublié ================= */
+const RESET_URL=location.origin+location.pathname;
+function showForgot(on){$('#loginForm').hidden=on;$('#forgotForm').hidden=!on;$('#fErr').textContent='';$('#fOk').hidden=true;
+  if(on){$('#fEmail').value=$('#lEmail').value.trim();setTimeout(()=>$('#fEmail').focus(),50)}else setTimeout(()=>$('#lEmail').focus(),50)}
+$('#forgotBtn').onclick=()=>showForgot(true);
+$('#backLoginBtn').onclick=()=>showForgot(false);
+$('#forgotForm').onsubmit=async e=>{e.preventDefault();$('#fErr').textContent='';$('#fOk').hidden=true;
+  if(!ONLINE){$('#fErr').textContent='Indisponible en mode démonstration.';return}
+  const email=$('#fEmail').value.trim();if(!email){$('#fErr').textContent='Indiquez votre e-mail.';return}
+  $('#fBtn').disabled=true;
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:RESET_URL});
+  $('#fBtn').disabled=false;
+  if(error){$('#fErr').textContent=/rate|seconds|limit/i.test(error.message)?'Trop de demandes. Patientez une minute puis réessayez.':'Envoi impossible : '+error.message;return}
+  $('#fOk').textContent='Si un compte existe pour '+email+', un e-mail vient d\'être envoyé. Ouvrez-le et cliquez sur le lien (pensez à regarder dans les spams).';$('#fOk').hidden=false};
+$('#newPassForm').onsubmit=async e=>{e.preventDefault();$('#nErr').textContent='';
+  const p1=$('#nPass').value,p2=$('#nPass2').value;
+  if(p1.length<8){$('#nErr').textContent='8 caractères minimum.';return}
+  if(p1!==p2){$('#nErr').textContent='Les deux mots de passe ne sont pas identiques.';return}
+  $('#nBtn').disabled=true;
+  const {error}=await sb.auth.updateUser({password:p1});
+  $('#nBtn').disabled=false;
+  if(error){$('#nErr').textContent=/same|different/i.test(error.message)?'Choisissez un mot de passe différent de l\'ancien.':(/session|expired|jwt/i.test(error.message)?'Le lien a expiré. Refaites une demande « Mot de passe oublié ».':'Erreur : '+error.message);return}
+  $('#nPass').value='';$('#nPass2').value='';toast('Mot de passe modifié.');
+  if(await afterLogin())go(AGENT.role==='arrivee'?'arrivee':'depart');else go('login')};
+
+if(ONLINE)$('#loginForm').onsubmit=async e=>{e.preventDefault();$('#lErr').textContent='';$('#lBtn').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
+  $('#lBtn').disabled=false;if(error){$('#lErr').textContent='E-mail ou mot de passe incorrect.';return}
+  if(await afterLogin()){$('#lPass').value='';go(pendingView&&(AGENT.role==='admin'||(pendingView==='depart')===(AGENT.role==='depart'))?pendingView:(AGENT.role==='arrivee'?'arrivee':'depart'))}};
+
+/* ================= Démarrage ================= */
+(async()=>{
+  $('#demoBar').hidden=ONLINE;
+  if(ONLINE){const {data}=await sb.auth.getSession();
+    if(RECOVERY_ERR){history.replaceState(null,'',location.pathname);go('login');showForgot(true);$('#fErr').textContent='Ce lien n\'est plus valable (déjà utilisé ou expiré). Demandez un nouveau lien ci-dessous.';return}
+    if((RECOVERY||IN_RECOVERY)&&data.session){history.replaceState(null,'',location.pathname);go('newpass');setTimeout(()=>$('#nPass').focus(),50);return}
+    if(data.session)await afterLogin()}
+  demoHint();
+  const h=location.hash.slice(1);
+  if(h.startsWith('suivi/')){const [c,k]=h.slice(6).split('/').map(decodeURIComponent);$('#trackInput').value=c;showTracking(c,k||(ONLINE?'':'demo'))}
+  else if(h==='depart')go('depart');else if(h==='arrivee')go('arrivee');
+})();
+</script>
+<div id="printArea"></div>
+<p class="app-version">Version 2026-10-02 · v6</p>
+
+<!-- Installer l'application sur le téléphone -->
+<aside class="install-bar" id="installBar" hidden aria-label="Installer l'application">
+  <img src="icons/icon-1024.png" alt="" width="44" height="44">
+  <p><strong>Installer l'application</strong><span id="installText">Ajoutez TAZZADA TRANSPORT sur l'écran d'accueil de votre téléphone.</span></p>
+  <button type="button" class="btn sea small" id="installBtn">Installer</button>
+  <button type="button" class="install-close" id="installClose" aria-label="Fermer">×</button>
+</aside>
+<dialog id="dlgInstall"><div class="dlg">
+  <h3>Installer TAZZADA TRANSPORT</h3>
+  <div id="installSteps"></div>
+  <div class="actions"><button class="btn ghost" onclick="this.closest('dialog').close()">J'ai compris</button></div>
+</div></dialog>
+<script src="install.js"></script>
+</body>
+</html>

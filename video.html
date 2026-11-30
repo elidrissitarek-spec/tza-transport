@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Film du site — Tazzada Transport</title>
+  <meta name="description" content="Visite filmée du site Tazzada Transport : accueil, simulateur de tarif, 21 agences, page ville et contact, en zoom et gros plan.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1B2A4A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/video-film.css">
+</head>
+<body>
+
+<main class="player">
+  <h1 class="sr-only">Film du site Tazzada Transport</h1>
+
+  <!-- ===== Cadre du film (16:9) ===== -->
+  <div class="stage" id="stage" role="region" aria-label="Film du site : visite filmée en zoom et gros plan. Cliquez pour mettre en pause.">
+    <div class="viewport" id="viewport">
+
+      <!-- les vraies pages du site sont chargées ici par js/video-film.js -->
+      <div class="frames" id="frames"></div>
+
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="dip" id="dip" aria-hidden="true"></div>
+
+      <div class="ripple" id="ripple" aria-hidden="true"></div>
+      <svg class="cursor" id="cursor" viewBox="0 0 38 38" width="38" height="38" aria-hidden="true">
+        <path d="M6 4 L6 30 L12.5 24 L17 34 L21.5 32 L17 22.5 L26 22.5 Z" fill="#ffffff" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+
+      <div class="url-pill" id="urlPill" aria-hidden="true">
+        <span class="dot"></span><span id="urlText">tza-transport.com</span>
+      </div>
+
+      <div class="lt-scrim" id="ltScrim" aria-hidden="true"></div>
+      <div class="lower-third" id="lowerThird" aria-live="polite">
+        <span class="lt-kicker" id="ltKicker"></span>
+        <p class="lt-title" id="ltTitle"></p>
+        <p class="lt-text" id="ltText"></p>
+      </div>
+
+      <div class="title-card" id="tcIntro">
+        <p class="tc-kicker">Casablanca → Europe</p>
+        <p class="tc-title">Tazzada Transport</p>
+        <p class="tc-sub">Colis, bagages et déménagement<br>vers la France, la Belgique et les Pays-Bas</p>
+        <p class="tc-url">tza-transport.com</p>
+      </div>
+
+      <div class="title-card title-card--end" id="tcEnd">
+        <p class="tc-kicker">Vos affaires protégées</p>
+        <p class="tc-title">Tazzada Transport</p>
+        <p class="tc-sub">De Casablanca vers toute l'Europe</p>
+        <p class="tc-phone">07 07 22 21 05</p>
+        <p class="tc-sub tc-sub--small">Devis gratuit · Lun – Sam, 9h – 19h · Agence Hay Osra, Casablanca</p>
+        <p class="tc-url">tza-transport.com</p>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loadingText">Chargement des pages du site…</p>
+      </div>
+    </div>
+
+    <!-- ===== Lancement (le clic autorise le son de la voix off) ===== -->
+    <button type="button" class="start-overlay" id="startOverlay" hidden aria-label="Lancer la visite guidée avec la voix off">
+      <span class="start-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></span>
+      <span class="start-title">Lancer la visite guidée</span>
+      <span class="start-sub">Avec la voix off Charon · activez le son</span>
+    </button>
+
+    <!-- ===== Mode enregistrement (téléphone) ===== -->
+    <button type="button" class="rec-exit rec-only" id="recExit" aria-label="Quitter le mode enregistrement">✕</button>
+    <div class="rec-count rec-only" id="recCount" hidden>
+      <p class="rec-num" id="recNum">3</p>
+      <p class="rec-hint">Le film démarre. Lancez l'enregistrement de l'écran si ce n'est pas déjà fait.</p>
+      <p class="rec-rotate">Tournez votre téléphone à l'horizontale pour un film en plein écran.</p>
+      <p class="rec-hint rec-hint--small">Pour quitter : touchez l'écran puis ✕.</p>
+    </div>
+  </div>
+
+  <!-- ===== Contrôles ===== -->
+  <div class="controls">
+    <button type="button" id="play">Pause</button>
+    <button type="button" id="restart">Recommencer</button>
+    <button type="button" id="full">Plein écran</button>
+    <button type="button" id="recBtn">Mode enregistrement</button>
+    <button type="button" id="dlBtn">Télécharger la vidéo</button>
+    <button type="button" id="voiceBtn">Changer la voix off</button>
+    <input type="file" id="voFile" accept="audio/*" multiple hidden>
+    <div class="track" aria-hidden="true"><div id="bar"></div></div>
+    <span id="time">0:00 / 0:00</span>
+  </div>
+  <p class="dl-state" id="dlState" aria-live="polite"></p>
+  <p class="audio-note" id="audioNote" aria-live="polite">Chargement de la voix off Charon…</p>
+
+  <!-- ===== Texte de la voix off ===== -->
+  <section class="vo-panel" aria-labelledby="vo-title">
+    <div class="vo-head">
+      <h2 id="vo-title">Voix off Charon (intégrée) — texte des 6 scènes</h2>
+      <button type="button" id="copyScript">Copier tout le texte</button>
+      <span id="copyState" class="copy-state" aria-live="polite"></span>
+    </div>
+    <ol class="vo-steps">
+      <li>La voix <strong>Charon</strong> (6 fichiers, 1 min 33, sans musique) est <strong>intégrée au film</strong> : elle démarre quand vous touchez ▶ sur l'image. Chaque phrase commence au début de sa scène, et le film attend la fin de la phrase.</li>
+      <li>Pour modifier une phrase : changez le texte (bouton « Copier »), régénérez-la dans <strong>Google AI Studio</strong> avec la voix Charon, nommez les fichiers <code>1-accueil</code> … <code>6-contact</code>.</li>
+      <li>Pour essayer une autre voix sans modifier le site : « Changer la voix off » et sélectionnez les <strong>6 fichiers d'un coup</strong> (ils restent sur votre appareil).</li>
+    </ol>
+    <ol class="vo-list" id="chapters"></ol>
+  </section>
+
+  <p class="note">
+    <strong>Ce que vous voyez :</strong> les vraies pages du site, filmées avec des zooms, des travellings et des gros plans.
+    Le formulaire de devis est rempli pour l'exemple mais n'est <strong>jamais envoyé</strong>, et les balises publicitaires
+    (Google Ads, Meta) sont désactivées pendant le film.
+    <br><strong>Télécharger la vidéo (ordinateur, Chrome / Edge / Firefox) :</strong> cliquez sur
+    « Télécharger la vidéo », choisissez « Cet onglet » et cochez « Partager aussi l'audio de l'onglet ». Le film se rejoue depuis le début
+    et le fichier <strong>WebM</strong> se télécharge tout seul à la fin (1 min 49). Ne changez pas d'onglet pendant l'enregistrement.
+    <br><strong>Autre méthode, enregistreur d'écran (fichier MP4) :</strong> cliquez sur « Plein écran », lancez l'enregistreur d'écran
+    (Windows : <strong>Win + G</strong> · Mac : <strong>Cmd + Maj + 5</strong> · téléphone : enregistreur intégré), puis sur « Recommencer ».
+    Avec la voix : activez le son de l'ordinateur pendant l'enregistrement.
+    <br><strong>Sur téléphone :</strong> lancez l'enregistreur d'écran, puis touchez « Mode enregistrement » et tournez le téléphone à l'horizontale.
+    Le film occupe tout l'écran, sans boutons, et démarre après un compte à rebours de 3 secondes. Pour quitter : touchez l'écran puis ✕.
+    <br>Raccourcis : <strong>Espace</strong> = pause · <strong>R</strong> = recommencer · <strong>F</strong> = plein écran.
+    Cette page n'est pas indexée par Google et n'est pas dans le sitemap.
+  </p>
+</main>
+
+<script src="js/video-film.js" defer></script>
+</body>
+</html>
