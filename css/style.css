@@ -1,3 +1,8 @@
+@font-face{font-family:'Inter Fallback';src:local('Arial'),local('Liberation Sans'),local('Roboto'),local('Helvetica Neue');font-weight:400;size-adjust:105.87%;ascent-override:91.62%;descent-override:22.67%;line-gap-override:0%;}
+@font-face{font-family:'Inter Fallback';src:local('Arial'),local('Liberation Sans'),local('Roboto'),local('Helvetica Neue');font-weight:500;size-adjust:107.22%;ascent-override:90.47%;descent-override:22.38%;line-gap-override:0%;}
+@font-face{font-family:'Inter Fallback';src:local('Arial'),local('Liberation Sans'),local('Roboto'),local('Helvetica Neue');font-weight:600;size-adjust:102.05%;ascent-override:95.05%;descent-override:23.52%;line-gap-override:0%;}
+@font-face{font-family:'Poppins Fallback';src:local('Arial'),local('Liberation Sans'),local('Roboto'),local('Helvetica Neue');font-weight:600;size-adjust:105.46%;ascent-override:99.56%;descent-override:33.19%;line-gap-override:0%;}
+@font-face{font-family:'Poppins Fallback';src:local('Arial'),local('Liberation Sans'),local('Roboto'),local('Helvetica Neue');font-weight:700;size-adjust:105.69%;ascent-override:99.35%;descent-override:33.12%;line-gap-override:0%;}
 /* ==========================================================
    Tazzada Transport — feuille de style principale (mobile-first)
    Couleurs : bleu nuit #1B2A4A · orange #FF7A00 · blanc · gris clair
@@ -23,7 +28,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--white);
   line-height: 1.6;
@@ -32,7 +37,7 @@ body {
 }
 img { max-width: 100%; display: block; }
 a { color: var(--navy); }
-h1, h2, h3 { font-family: 'Poppins', 'Inter', sans-serif; color: var(--navy); line-height: 1.25; margin: 0 0 .6em; }
+h1, h2, h3 { font-family: 'Poppins', 'Poppins Fallback', 'Inter', 'Inter Fallback', sans-serif; color: var(--navy); line-height: 1.25; margin: 0 0 .6em; }
 h1 { font-size: clamp(1.75rem, 5vw, 2.9rem); font-weight: 700; }
 h2 { font-size: clamp(1.4rem, 3.6vw, 2.1rem); font-weight: 700; }
 h3 { font-size: 1.15rem; font-weight: 600; }
@@ -68,7 +73,7 @@ p { margin: 0 0 1em; }
 /* ---------- En-tête ---------- */
 .site-header { position: sticky; top: 0; z-index: 100; background: var(--white); box-shadow: 0 1px 0 var(--gray-100); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 12px; }
-.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.15rem; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); font-family: 'Poppins', 'Poppins Fallback', sans-serif; font-weight: 700; font-size: 1.15rem; }
 .logo-mark { width: 38px; height: 38px; border-radius: 10px; background: var(--navy); color: var(--orange); display: grid; place-items: center; }
 .logo-mark svg { width: 22px; height: 22px; }
 .logo span small { display: block; font-size: .7rem; font-weight: 500; color: var(--gray-600); letter-spacing: .04em; }
@@ -136,16 +141,16 @@ p { margin: 0 0 1em; }
 
 .country-card h3 { font-size: 1.1rem; margin-bottom: .4em; }
 .country-card p { margin: 0; font-size: .95rem; }
-.country-card h3 small { font-family: 'Inter', sans-serif; font-size: .8rem; font-weight: 600; color: var(--orange-dark); background: rgba(255,122,0,.12); padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+.country-card h3 small { font-family: 'Inter', 'Inter Fallback', sans-serif; font-size: .8rem; font-weight: 600; color: var(--orange-dark); background: rgba(255,122,0,.12); padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
 /* Encadré tarif */
 .price-box { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--navy); color: #fff; border-radius: var(--radius); padding: 20px 22px; margin: 0 0 24px; box-shadow: var(--shadow); }
-.price-amount { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1; color: var(--orange); white-space: nowrap; }
+.price-amount { font-family: 'Poppins', 'Poppins Fallback', sans-serif; font-weight: 700; font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1; color: var(--orange); white-space: nowrap; }
 .price-amount small { font-size: .45em; font-weight: 600; color: #fff; margin-left: 4px; }
 .price-text { flex: 1 1 220px; }
 .price-text strong { display: block; font-size: 1.05rem; color: #fff; }
 .price-text span { font-size: .9rem; color: rgba(255,255,255,.8); }
 .hero-price { display: inline-block; line-height: 1.5; margin-top: 4px; max-width: 100%; background: rgba(255,122,0,.15); border: 1px solid rgba(255,122,0,.5); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: .95rem; }
-.hero-price strong { color: var(--orange); font-family: 'Poppins', sans-serif; font-size: 1.25rem; white-space: nowrap; margin: 0 4px; }
+.hero-price strong { color: var(--orange); font-family: 'Poppins', 'Poppins Fallback', sans-serif; font-size: 1.25rem; white-space: nowrap; margin: 0 4px; }
 .hero-price-min { white-space: nowrap; }
 /* Simulateur de tarif */
 .sim-grid { display: grid; gap: 24px; align-items: start; }
@@ -155,7 +160,7 @@ p { margin: 0 0 1em; }
 .tarif-card .price-box { margin: 12px 0 14px; }
 .sim-resultat { margin-top: 20px; padding: 20px; border-radius: var(--radius); background: #fff4ea; border: 2px solid var(--orange); }
 .sim-label { font-weight: 600; color: var(--navy); margin: 0 0 4px; }
-.sim-total { font-family: 'Poppins', sans-serif; font-size: clamp(2rem, 8vw, 2.6rem); font-weight: 700; color: var(--orange-dark); margin: 0 0 6px; line-height: 1.1; }
+.sim-total { font-family: 'Poppins', 'Poppins Fallback', sans-serif; font-size: clamp(2rem, 8vw, 2.6rem); font-weight: 700; color: var(--orange-dark); margin: 0 0 6px; line-height: 1.1; }
 .sim-total--devis { color: var(--navy); }
 .sim-detail { color: var(--gray-600); font-size: .95rem; }
 .sim-note { font-size: .85rem; color: var(--gray-600); }
@@ -224,7 +229,7 @@ p { margin: 0 0 1em; }
 .phone-box--whatsapp { background: #25D366; }
 .phone-box--whatsapp:hover { background: #1ebe5b; }
 .phone-box span { display: block; font-size: 1rem; opacity: .95; }
-.phone-box strong { display: block; font-family: 'Poppins', sans-serif; font-size: clamp(1.9rem, 8vw, 2.8rem); letter-spacing: .02em; margin: 6px 0; }
+.phone-box strong { display: block; font-family: 'Poppins', 'Poppins Fallback', sans-serif; font-size: clamp(1.9rem, 8vw, 2.8rem); letter-spacing: .02em; margin: 6px 0; }
 .form-card { margin-top: 28px; }
 .form-row { margin-bottom: 16px; }
 .form-row label { display: block; font-weight: 600; color: var(--navy); margin-bottom: 6px; font-size: .95rem; }
