@@ -52,7 +52,7 @@
   var VOICE = [
     {
       label: 'Accueil', file: '1-accueil',
-      text: "Bienvenue sur le site de Tazzada Transport, spécialiste de l'envoi de colis, de bagages et du déménagement de Casablanca vers toute l'Europe. Dès l'accueil, vous retrouvez l'essentiel : 21 agences en France, en Belgique et aux Pays-Bas, un tarif de 18 dirhams le kilo, et une note de 4,4 sur 5 sur Google."
+      text: "Bienvenue sur le site de Tazzada Transport, spécialiste de l'envoi de colis, de bagages et du déménagement de Casablanca vers toute l'Europe. Dès l'accueil, vous retrouvez l'essentiel : 22 agences en France, en Belgique et aux Pays-Bas, un tarif de 18 dirhams le kilo, et une note de 4,4 sur 5 sur Google."
     },
     {
       label: 'Services', file: '2-services',
@@ -64,7 +64,7 @@
     },
     {
       label: 'Destinations', file: '4-destinations',
-      text: "La page Destinations liste nos 21 points de retrait : 15 en France, de Marseille à Lille, 3 en Belgique et 3 aux Pays-Bas, au même tarif partout."
+      text: "La page Destinations liste nos 22 points de retrait : 16 en France, de Marseille à Lille, 3 en Belgique et 3 aux Pays-Bas, au même tarif partout."
     },
     {
       label: 'Déménagement', file: '5-demenagement',
@@ -944,7 +944,7 @@
     S.voice(3);
     S.cursorHide();
     await S.cam({ els: ['#europe-section .section-head', '#europe-section .price-box'], pad: 40, zmax: 1.6, lt: true }, 1600);
-    S.lower('Destinations', '21 points de retrait', '15 en France · 3 en Belgique · 3 aux Pays-Bas');
+    S.lower('Destinations', '22 points de retrait', '16 en France · 3 en Belgique · 3 aux Pays-Bas');
     await S.wait(700);
     S.mark('agences-intro');
     await S.wait(1500);
