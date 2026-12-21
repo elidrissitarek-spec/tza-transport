@@ -146,6 +146,7 @@
       form.reset();
       showStatus('ok', 'Merci ! Votre demande de devis a bien été envoyée. Nous vous rappelons rapidement (Lun–Sam, 9h–19h). Pour une réponse immédiate : 07 07 22 21 05 ou 06 05 52 82 79.');
     }).catch(function () {
+      if (typeof gtag === 'function') gtag('event', 'whatsapp_fallback', { form: 'devis', page: location.pathname });
       window.open(waUrl, '_blank');
       showStatus('ok', 'Votre demande est prête dans WhatsApp : appuyez sur Envoyer. Si WhatsApp ne s\'ouvre pas, appelez le 07 07 22 21 05.');
     }).finally(function () {
